@@ -1,0 +1,228 @@
+/* ==========================================================================
+   智能客服系统 · 官网交互
+   原生 JS，无依赖、无构建。所有功能都做了「元素不存在就跳过」的保护，
+   方便将来增删页面区块而不用改这里。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const $  = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  /* ─── 深浅色主题 ─────────────────────────────────────────
+     优先级：用户手动选择 > 系统偏好。手动选过就存进 localStorage，
+     之后不再被系统设置覆盖 —— 否则用户切换后刷新又变回去了。 */
+  const THEME_KEY = 'ics-theme';
+  const themeBtn = $('#themeBtn');
+
+  function applyTheme(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    if (themeBtn) {
+      themeBtn.textContent = mode === 'dark' ? '☀️' : '🌙';
+      themeBtn.title = mode === 'dark' ? '切换到浅色' : '切换到深色';
+    }
+  }
+
+  const saved = localStorage.getItem(THEME_KEY);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem(THEME_KEY, next);
+    });
+  }
+  // 系统主题变化时跟随，但只在用户没手动选过的情况下
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? 'dark' : 'light');
+    });
+  }
+
+  /* ─── 导航栏：滚动加边框 + 移动端抽屉 ─────────────────── */
+  const nav = $('#nav');
+  const navLinks = $('#navLinks');
+  const navToggle = $('#navToggle');
+
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      navToggle.textContent = open ? '✕' : '☰';
+      navToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    });
+    // 点导航项后收起抽屉，否则挡住内容
+    navLinks.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A') {
+        navLinks.classList.remove('open');
+        navToggle.textContent = '☰';
+      }
+    });
+    // 点抽屉外部也收起
+    document.addEventListener('click', (e) => {
+      if (!navLinks.classList.contains('open')) return;
+      if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+        navLinks.classList.remove('open');
+        navToggle.textContent = '☰';
+      }
+    });
+  }
+
+  /* ─── 滚动时高亮当前区块 ─────────────────────────────────
+     用「视口上方 40% 处」作为判定线，比用元素完全进入视口更贴近直觉。 */
+  const sections = ['top', 'features', 'preview', 'start', 'deploy', 'faq', 'donate']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const linkFor = {};
+  $$('.nav-links a').forEach((a) => {
+    const id = a.getAttribute('href').replace('#', '');
+    if (id) linkFor[id] = a;
+  });
+
+  const topBtn = $('#topBtn');
+  let ticking = false;
+
+  function onScroll() {
+    const y = window.scrollY;
+
+    if (nav) nav.classList.toggle('scrolled', y > 8);
+    if (topBtn) topBtn.classList.toggle('show', y > 620);
+
+    const line = y + window.innerHeight * 0.4;
+    let current = sections[0];
+    for (const sec of sections) {
+      if (sec.offsetTop <= line) current = sec;
+    }
+    if (current) {
+      Object.values(linkFor).forEach((a) => a.classList.remove('active'));
+      if (linkFor[current.id]) linkFor[current.id].classList.add('active');
+    }
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    // rAF 节流：滚动事件触发频率很高，直接算会掉帧
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+
+  if (topBtn) {
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  /* ─── 效果预览：Tab 切换 ────────────────────────────────── */
+  const tabs = $('#tabs');
+  if (tabs) {
+    tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      const target = btn.dataset.p;
+      $$('.tab').forEach((t) => t.classList.toggle('active', t === btn));
+      $$('.panel').forEach((p) => p.classList.toggle('active', p.id === target));
+    });
+  }
+
+  /* ─── 捐赠：支付方式切换 ────────────────────────────────
+     顺序按偏好：微信 → 支付宝 → QQ，微信默认。 */
+  const PAY = {
+    wechat: { label: '微信',   file: 'wechat', hint: '用微信扫一扫' },
+    alipay: { label: '支付宝', file: 'alipay', hint: '用支付宝扫一扫' },
+    qq:     { label: 'QQ',     file: 'qq',     hint: '用 QQ 扫一扫' },
+  };
+  const payTabs = $('#payTabs');
+  if (payTabs) {
+    payTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pay-tab');
+      if (!btn) return;
+      const p = PAY[btn.dataset.pay];
+      if (!p) return;
+      // 同时换 <source> 和 <img>，否则支持 WebP 的浏览器不会更新
+      const src = $('#qrSrc'), img = $('#qrImg'), tip = $('#qrTip');
+      if (src) src.srcset = `assets/${p.file}.webp`;
+      if (img) { img.src = `assets/${p.file}.png`; img.alt = p.label + '赞赏码'; }
+      if (tip) tip.textContent = p.hint;
+      $$('.pay-tab').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  }
+
+  /* ─── 代码块复制 ────────────────────────────────────────
+     只取代码文本，剔除按钮自身的「复制」字样。 */
+  $$('.copy').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.code');
+      if (!box) return;
+      const clone = box.cloneNode(true);
+      clone.querySelectorAll('.copy').forEach((b) => b.remove());
+      const text = clone.textContent.trim();
+
+      const done = () => {
+        btn.textContent = '✓ 已复制';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1800);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+      } else {
+        // http:// 或旧浏览器下 clipboard API 不可用
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, onOk) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); onOk(); } catch (_) { window.prompt('复制以下内容：', text); }
+    document.body.removeChild(ta);
+  }
+
+  /* ─── 滚动进入动画 ──────────────────────────────────────
+     同一区块内的多个卡片错开一点时间，避免整排同时弹出显得生硬。 */
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && reveals.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        setTimeout(() => el.classList.add('in'), (i % 3) * 90);
+        io.unobserve(el);           // 只播一次
+        if (el.querySelector('.stat-n')) countUp(el);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    // 不支持 IO 就直接显示，不能让内容看不见
+    reveals.forEach((el) => el.classList.add('in'));
+    const stats = $('.stats');
+    if (stats) countUp(stats);
+  }
+
+  /* ─── 数字滚动 ──────────────────────────────────────────── */
+  function countUp(scope) {
+    scope.querySelectorAll('.stat-n').forEach((el) => {
+      if (el.dataset.done) return;
+      el.dataset.done = '1';
+      const to = parseInt(el.dataset.to || '0', 10);
+      const suffix = el.dataset.suffix || '';
+      const dur = 1100;
+      const t0 = performance.now();
+      (function tick(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        // easeOutCubic：先快后慢，比线性自然
+        const v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        el.textContent = v + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = to + suffix;
+      })(t0);
+    });
+  }
+
+  /* ─── 页脚年份 ──────────────────────────────────────────── */
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+})();

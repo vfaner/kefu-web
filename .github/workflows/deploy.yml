@@ -1,0 +1,44 @@
+name: Deploy to GitHub Pages
+
+# 每次推送到 main 就自动部署。这是个纯静态站点，没有构建步骤，
+# 所以直接把仓库内容上传即可 —— 不需要 Node、不需要 npm install。
+on:
+  push:
+    branches: [main]
+  # 允许在 Actions 页面手动触发（改了 Pages 设置后想重新部署时有用）
+  workflow_dispatch:
+
+# GITHUB_TOKEN 的最小权限：读代码 + 写 Pages + 申领部署身份
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署；新的推送会取消正在进行的旧部署，
+# 避免两次部署互相覆盖导致线上是旧版本
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传站点文件
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # 整个仓库根目录就是站点内容
+          path: .
+
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@v4
