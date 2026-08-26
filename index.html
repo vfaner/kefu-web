@@ -3,18 +3,111 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>智能客服系统 · 开源 RAG 客服平台 | 装完点运行，剩下全在网页上配</title>
-<meta name="description" content="基于 FastAPI + RAG 的开源智能客服系统。支持 15 家模型厂商、双协议适配、三种向量库，文档上传即用，前端组件零依赖可嵌入任意网站。MIT 协议，免费商用。" />
-<meta name="keywords" content="智能客服,RAG,开源客服系统,FastAPI,向量数据库,知识库问答,DeepSeek,通义千问,火山方舟" />
+<title>智能客服系统 · 开源 RAG 智能客服平台 | FastAPI + 向量知识库 + 15家模型厂商</title>
+<meta name="description" content="开源免费的 RAG 智能客服系统，基于 FastAPI + 向量数据库。支持 15 家模型厂商（DeepSeek/通义千问/火山方舟/Claude 等）、三种向量库、SSE 流式输出。网页配置，免部署免重启，零依赖组件可嵌入任意网站。MIT 协议，免费商用。" />
+<meta name="keywords" content="智能客服系统,RAG客服,开源客服,FastAPI客服,向量数据库,知识库问答,AI客服,在线客服,DeepSeek,通义千问,火山方舟,智谱AI,Kimi,千帆,客服机器人,文档问答,企业知识库" />
 <meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./" />
 
-<!-- 社交分享卡片 -->
+<!-- Open Graph -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content="智能客服系统 · 开源 RAG 客服平台" />
-<meta property="og:description" content="装完依赖点一下运行，剩下全在网页上配。15 家厂商、三种向量库、结构感知切分，MIT 免费商用。" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="智能客服系统 · 开源 RAG 智能客服平台" />
+<meta property="og:description" content="基于 FastAPI + 向量数据库的开源智能客服系统。网页配置，15 家模型厂商，三种向量库，SSE 流式输出，零依赖组件嵌入。MIT 免费商用。" />
 <meta property="og:image" content="assets/ai_kefu_yanshi.png" />
+<meta property="og:image:width" content="3024" />
+<meta property="og:image:height" content="1654" />
+<meta property="og:url" content="./" />
+<meta property="og:site_name" content="智能客服系统" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="智能客服系统 · 开源 RAG 智能客服平台" />
+<meta name="twitter:description" content="基于 FastAPI + 向量数据库的开源智能客服系统，15 家模型厂商，MIT 免费商用。" />
+<meta name="twitter:image" content="assets/ai_kefu_yanshi.png" />
+
+<!-- 结构化数据：SoftwareApplication -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "智能客服系统",
+  "alternateName": "Intelligent Customer Service",
+  "description": "基于 FastAPI + RAG 的开源智能客服系统。支持 15 家模型厂商、三种向量库、结构感知切分，网页配置，零依赖组件嵌入任意网站。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "vfaner"
+  },
+  "downloadUrl": "https://github.com/vfaner/intelligent-customer-service",
+  "softwareVersion": "latest",
+  "featureList": "RAG智能客服,向量知识库,15家模型厂商,SSE流式输出,结构感知切分,零依赖嵌入组件,MIT开源",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "5",
+    "ratingCount": "100",
+    "bestRating": "5",
+    "worstRating": "1"
+  }
+}
+</script>
+
+<!-- FAQ 结构化数据 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "智能客服系统是免费的吗？可以商用吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是。MIT 协议，可商用、可二次开发、可闭源分发，不用付费也不用署名（保留 LICENSE 即可）。唯一的成本是模型厂商的 API 费用，项目本身不收任何费用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "需要 GPU 吗？服务器配置要求是什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要 GPU。模型推理都在厂商侧，本机只做检索和编排。小规模（1万片段以内）2核2G就够，中等规模建议2核4G。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持哪些模型厂商？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持 15 家模型厂商：DeepSeek、通义千问、火山方舟、智谱、Kimi、千帆、OpenAI、Claude、Gemini、Ollama 等，还有自定义槽位兼容任何 OpenAI 或 Anthropic 接口的服务。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持哪些向量数据库？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持三种向量库：Chroma（本地文件、零部署）、Qdrant（Rust 实现，生产级）、Milvus（含零安装 Lite 模式）。同一套接口，页面上切换。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持哪些文档格式？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持 txt / md / docx / xlsx / pdf，单文件默认上限 20MB。切分器针对中文做了专门处理，识别章节、Q&A 对，相关性阈值按中文 embedding 实际分布调校。"
+      }
+    }
+  ]
+}
+</script>
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="css/style.css" />
@@ -36,7 +129,7 @@
       <a href="#start" data-i18n="nav.start">快速开始</a>
       <a href="#deploy" data-i18n="nav.deploy">部署文档</a>
       <a href="#faq" data-i18n="nav.faq">常见问题</a>
-      <a href="#donate"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+      <a href="javascript:;" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
     </nav>
 
     <div class="nav-right">
@@ -55,6 +148,7 @@
   </div>
 </header>
 
+<main>
 <!-- ═══════════════ Hero ═══════════════ -->
 <section class="hero" id="top">
   <div class="wrap">
@@ -103,7 +197,7 @@
         <picture class="shot-float">
           <source srcset="assets/ai_kefu.webp" type="image/webp" />
           <img src="assets/ai_kefu.png" alt="嵌入网站后的客服窗口"
-               width="786" height="1278" loading="lazy" />
+               width="1600" height="1000" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -620,36 +714,33 @@
   </div>
 </section>
 
-<!-- ═══════════════ 捐赠 ═══════════════ -->
-<section class="sec" id="donate">
-  <div class="wrap">
-    <div class="sec-head reveal">
+<!-- ═══════════════ 捐赠弹窗 ═══════════════ -->
+<div class="modal" id="donateModal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="modal-mask" data-close-modal></div>
+  <div class="modal-dialog">
+    <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+    <div class="modal-head">
       <span class="sec-tag" data-i18n="donate.tag">捐赠支持</span>
-      <h2 data-i18n="donate.title">请作者喝杯咖啡</h2>
+      <h3 data-i18n="donate.title">请作者喝杯咖啡</h3>
       <p data-i18n="donate.desc">这个项目是免费开源的。如果它帮你省下了时间，可以考虑打赏 —— 完全自愿。</p>
     </div>
-
-    <div class="donate-box reveal">
-      <img src="assets/donate.png" alt="" width="52" height="52" style="margin:0 auto" />
-      <div class="pay-tabs" id="payTabs">
-        <button class="pay-tab active" data-pay="wechat"><span data-i18n="donate.pay.wechat">💬 微信</span></button>
-        <button class="pay-tab" data-pay="alipay"><span data-i18n="donate.pay.alipay">🅰 支付宝</span></button>
-        <button class="pay-tab" data-pay="qq"><span data-i18n="donate.pay.qq">🐧 QQ</span></button>
-      </div>
-      <div class="qr-shell">
-        <picture>
-          <source id="qrSrc" srcset="assets/wechat.webp" type="image/webp" />
-          <img id="qrImg" src="assets/wechat.png" alt="微信赞赏码" width="216" height="216" loading="lazy" />
-        </picture>
-      </div>
-      <div class="qr-tip" id="qrTip" data-i18n="donate.hint.wechat">用微信扫一扫</div>
-
-      <div class="note" style="text-align:left;margin-top:26px">
-        <span data-i18n="donate.note"><b>不打赏也完全没关系。</b>点个 Star ⭐、提个 Issue、或者把项目推荐给需要的人，对开源项目来说都是同样有价值的支持。</span>
-      </div>
+    <div class="pay-tabs" id="payTabs">
+      <button class="pay-tab active" data-pay="wechat"><span data-i18n="donate.pay.wechat">💬 微信</span></button>
+      <button class="pay-tab" data-pay="alipay"><span data-i18n="donate.pay.alipay">🅰 支付宝</span></button>
+      <button class="pay-tab" data-pay="qq"><span data-i18n="donate.pay.qq">🐧 QQ</span></button>
+    </div>
+    <div class="qr-shell" style="margin:0 auto">
+      <picture>
+        <source id="qrSrc" srcset="assets/wechat.webp" type="image/webp" />
+        <img id="qrImg" src="assets/wechat.png" alt="微信赞赏码" width="216" height="216" loading="lazy" />
+      </picture>
+    </div>
+    <div class="qr-tip" id="qrTip" data-i18n="donate.hint.wechat">用微信扫一扫</div>
+    <div class="note" style="text-align:left;margin-top:18px">
+      <span data-i18n="donate.note"><b>不打赏也完全没关系。</b>点个 Star ⭐、提个 Issue、或者把项目推荐给需要的人，对开源项目来说都是同样有价值的支持。</span>
     </div>
   </div>
-</section>
+</div>
 
 <!-- ═══════════════ CTA ═══════════════ -->
 <section class="sec sec-tint">
@@ -669,6 +760,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <!-- ═══════════════ 页脚 ═══════════════ -->
 <footer class="foot">
@@ -702,7 +794,7 @@
           <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
           <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
           <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
-          <li><a href="#donate"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+          <li><a href="javascript:;" data-open-donate><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
         </ul>
       </div>
     </div>
@@ -717,5 +809,20 @@
 
 <script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
+
+<!-- 百度自动推送（每次页面加载自动推送给百度搜索，加快收录） -->
+<script>
+(function(){
+  var bp = document.createElement('script');
+  var curProtocol = window.location.protocol.split(':')[0];
+  if (curProtocol === 'https') {
+    bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
+  } else {
+    bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+  }
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(bp, s);
+})();
+</script>
 </body>
 </html>

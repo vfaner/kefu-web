@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Allow: /assets/
+
+Disallow: /.git/
+Disallow: /.github/
+
+# 百度蜘蛛
+User-agent: Baiduspider
+Allow: /
+
+# 必应
+User-agent: bingbot
+Allow: /
+
+# 谷歌
+User-agent: Googlebot
+Allow: /
+
+Sitemap: ./sitemap.xml

@@ -83,7 +83,7 @@
 
   /* ─── 滚动时高亮当前区块 ─────────────────────────────────
      用「视口上方 40% 处」作为判定线，比用元素完全进入视口更贴近直觉。 */
-  const sections = ['top', 'features', 'preview', 'start', 'deploy', 'faq', 'donate']
+  const sections = ['top', 'features', 'preview', 'start', 'deploy', 'faq']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
   const linkFor = {};
@@ -296,4 +296,34 @@
   // 初始时 i18n.js 可能已经跑过了，刷新一次兜底
   if (window.__icsI18n) refreshDynamicText();
   else document.addEventListener('DOMContentLoaded', refreshDynamicText);
+
+  /* ─── 捐赠模态框 ────────────────────────────────────────── */
+  const donateModal = $('#donateModal');
+  function openDonate() {
+    if (!donateModal) return;
+    donateModal.classList.add('open');
+    donateModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDonate() {
+    if (!donateModal) return;
+    donateModal.classList.remove('open');
+    donateModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // 导航栏捐赠按钮
+  const donateNavBtn = $('#donateNavBtn');
+  if (donateNavBtn) donateNavBtn.addEventListener('click', openDonate);
+
+  // 所有带 data-open-donate 的元素
+  $$('[data-open-donate]').forEach((el) => el.addEventListener('click', openDonate));
+
+  // 关闭按钮 + 点击遮罩
+  $$('[data-close-modal]').forEach((el) => el.addEventListener('click', closeDonate));
+
+  // ESC 关闭
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && donateModal && donateModal.classList.contains('open')) closeDonate();
+  });
 })();
