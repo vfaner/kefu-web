@@ -121,6 +121,7 @@ a:hover { color: var(--brand-dark); }
 }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }
 .icon-btn:active { transform: scale(.94); }
+.lang-btn { font-weight: 700; font-size: 13px; letter-spacing: .3px; }
 
 .nav-toggle { display: none; }
 
@@ -145,7 +146,7 @@ a:hover { color: var(--brand-dark); }
 
 /* ─── Hero ──────────────────────────────────────────────── */
 .hero {
-  position: relative; padding: calc(var(--nav-h) + 72px) 0 88px;
+  position: relative; padding: calc(var(--nav-h) + 56px) 0 72px;
   overflow: hidden;
 }
 /* 背景光斑：用两个大半径径向渐变模拟柔光，比纯色背景有层次 */
@@ -203,21 +204,35 @@ a:hover { color: var(--brand-dark); }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 22px; font-size: 13.5px; color: var(--ink-mute); }
 .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Hero 右侧：截图叠放 */
+/* Hero 右侧：截图叠放
+   主截图只显示上半部分（模型配置表单），底部一大片空白用 max-height 裁掉；
+   悬浮的客服窗按比例放右下角，高度和主图错开，避免被裁。*/
 .shots { position: relative; }
 .shot {
   border-radius: 14px; overflow: hidden;
   border: 1px solid var(--line); background: var(--bg);
   box-shadow: var(--shadow-lg);
 }
-.shot-main { transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); }
+.shot-main {
+  transform: perspective(1400px) rotateY(-6deg) rotateX(2deg);
+  max-height: 340px;
+}
+.shot-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
 .shot-float {
-  position: absolute; right: -22px; bottom: -34px; width: 46%;
-  border-radius: 12px; overflow: hidden;
+  position: absolute; right: -6px; bottom: -38px;
+  width: 34%;
+  max-width: 220px;
+  border-radius: 16px; overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
   animation: float 5.5s ease-in-out infinite;
 }
+.shot-float img { width: 100%; display: block; }
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-12px); }
@@ -492,7 +507,8 @@ a:hover { color: var(--brand-dark); }
 /* ─── 响应式 ────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-  .shot-main { transform: none; }
+  .shot-main { transform: none; max-height: none; }
+  .shot-main img { object-fit: contain; height: auto; }
   .cards, .steps { grid-template-columns: repeat(2, 1fr); }
   .panel-box { grid-template-columns: 1fr; }
   .foot-grid { grid-template-columns: 1fr 1fr; }

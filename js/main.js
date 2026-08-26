@@ -9,6 +9,18 @@
   const $  = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
 
+  /* ─── i18n 快捷方式 ──────────────────────────────────────
+     i18n.js 会在 DOMContentLoaded 后才初始化并设置 html.lang，
+     所以这里拿初始值时要等它 ready。简单起见，统一用 t() 函数，
+     它会在 __icsI18n 就绪后从字典取，否则返回传入的默认值（中文）。*/
+  function t(key, fallback) {
+    if (window.__icsI18n && typeof window.__icsI18n.t === 'function') {
+      const v = window.__icsI18n.t(key);
+      if (v != null) return v;
+    }
+    return fallback;
+  }
+
   /* ─── 深浅色主题 ─────────────────────────────────────────
      优先级：用户手动选择 > 系统偏好。手动选过就存进 localStorage，
      之后不再被系统设置覆盖 —— 否则用户切换后刷新又变回去了。 */
@@ -124,52 +136,72 @@
   }
 
   /* ─── 捐赠：支付方式切换 ────────────────────────────────
-     顺序按偏好：微信 → 支付宝 → QQ，微信默认。 */
-  const PAY = {
-    wechat: { label: '微信',   file: 'wechat', hint: '用微信扫一扫' },
-    alipay: { label: '支付宝', file: 'alipay', hint: '用支付宝扫一扫' },
-    qq:     { label: 'QQ',     file: 'qq',     hint: '用 QQ 扫一扫' },
-  };
+     顺序按偏好：微信 → 支付宝 → QQ，微信默认。
+     文案从 i18n 取，图片文件是固定的（wechat/alipay/qq）。*/
+  const PAY_KEYS = ['wechat', 'alipay', 'qq'];
+  function getPayInfo(key) {
+    return {
+      file: key,
+      hint: t(`donate.hint.${key}`, key === 'wechat' ? '用微信扫一扫' : key === 'alipay' ? '用支付宝扫一扫' : '用 QQ 扫一扫'),
+      label: t(`donate.pay.${key}`, key === 'wechat' ? '💬 微信' : key === 'alipay' ? '🅰 支付宝' : '🐧 QQ'),
+    };
+  }
   const payTabs = $('#payTabs');
   if (payTabs) {
     payTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('.pay-tab');
       if (!btn) return;
-      const p = PAY[btn.dataset.pay];
-      if (!p) return;
-      // 同时换 <source> 和 <img>，否则支持 WebP 的浏览器不会更新
+      const payKey = btn.dataset.pay;
+      if (!PAY_KEYS.includes(payKey)) return;
+      const p = getPayInfo(payKey);
       const src = $('#qrSrc'), img = $('#qrImg'), tip = $('#qrTip');
       if (src) src.srcset = `assets/${p.file}.webp`;
-      if (img) { img.src = `assets/${p.file}.png`; img.alt = p.label + '赞赏码'; }
-      if (tip) tip.textContent = p.hint;
+      if (img) { img.src = `assets/${p.file}.png`; img.alt = p.label; }
+      if (tip) {
+        // 更新 data-i18n key，这样切换语言时 i18n.js 能正确翻译
+        tip.setAttribute('data-i18n', `donate.hint.${payKey}`);
+        tip.textContent = p.hint;
+      }
       $$('.pay-tab').forEach((b) => b.classList.toggle('active', b === btn));
     });
   }
 
   /* ─── 代码块复制 ────────────────────────────────────────
-     只取代码文本，剔除按钮自身的「复制」字样。 */
-  $$('.copy').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const box = btn.closest('.code');
-      if (!box) return;
-      const clone = box.cloneNode(true);
-      clone.querySelectorAll('.copy').forEach((b) => b.remove());
-      const text = clone.textContent.trim();
-
-      const done = () => {
-        btn.textContent = '✓ 已复制';
-        btn.classList.add('done');
-        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1800);
-      };
-
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
-      } else {
-        // http:// 或旧浏览器下 clipboard API 不可用
-        fallbackCopy(text, done);
+     只取代码文本，剔除按钮自身的「复制」字样。
+     按钮文字从 i18n 取，切换语言时会重新设置。*/
+  function updateCopyButtons() {
+    const label = t('action.copy', '复制');
+    $$('.copy').forEach((btn) => {
+      if (!btn.dataset.bound) {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', onCopyClick);
       }
+      btn.textContent = label;
     });
-  });
+  }
+  function onCopyClick(e) {
+    const btn = e.currentTarget;
+    const box = btn.closest('.code');
+    if (!box) return;
+    const clone = box.cloneNode(true);
+    clone.querySelectorAll('.copy').forEach((b) => b.remove());
+    const text = clone.textContent.trim();
+
+    const doneLabel = t('action.copied', '✓ 已复制');
+    const idleLabel = t('action.copy', '复制');
+    const done = () => {
+      btn.textContent = doneLabel;
+      btn.classList.add('done');
+      setTimeout(() => { btn.textContent = idleLabel; btn.classList.remove('done'); }, 1800);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  updateCopyButtons();
 
   function fallbackCopy(text, onOk) {
     const ta = document.createElement('textarea');
@@ -225,4 +257,43 @@
   /* ─── 页脚年份 ──────────────────────────────────────────── */
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ─── 语言切换时刷新动态内容 ──────────────────────────────
+     data-i18n 静态内容由 i18n.js 负责。
+     这里刷新：复制按钮、捐赠 Tab 标签、回到顶部按钮 title。*/
+  function refreshDynamicText() {
+    updateCopyButtons();
+
+    // 回到顶部按钮
+    const topBtn = $('#topBtn');
+    if (topBtn) topBtn.title = t('action.top', '回到顶部');
+
+    // 捐赠 Tab 文字
+    const payTabMap = { wechat: 'donate.pay.wechat', alipay: 'donate.pay.alipay', qq: 'donate.pay.qq' };
+    $$('.pay-tab').forEach((btn) => {
+      const key = btn.dataset.pay;
+      if (payTabMap[key]) {
+        btn.textContent = t(payTabMap[key], btn.textContent.trim());
+      }
+    });
+
+    // 当前选中的支付方式对应的 hint 也要刷新
+    const activePay = document.querySelector('.pay-tab.active');
+    if (activePay && $('#qrTip')) {
+      const key = activePay.dataset.pay;
+      $('#qrTip').textContent = t(`donate.hint.${key}`, $('#qrTip').textContent);
+    }
+
+    // 主题按钮 title
+    const themeBtn = $('#themeBtn');
+    if (themeBtn) {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.title = dark ? t('nav.theme', '切换到浅色') : t('nav.theme', '切换到深色');
+    }
+  }
+
+  document.addEventListener('ics:langchange', refreshDynamicText);
+  // 初始时 i18n.js 可能已经跑过了，刷新一次兜底
+  if (window.__icsI18n) refreshDynamicText();
+  else document.addEventListener('DOMContentLoaded', refreshDynamicText);
 })();

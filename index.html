@@ -30,23 +30,26 @@
     </a>
 
     <nav class="nav-links" id="navLinks">
-      <a href="#top" class="active">首页</a>
-      <a href="#features">产品介绍</a>
-      <a href="#preview">效果预览</a>
-      <a href="#start">快速开始</a>
-      <a href="#deploy">部署文档</a>
-      <a href="#faq">常见问题</a>
-      <a href="#donate">捐赠<span class="nav-badge">支持</span></a>
+      <a href="#top" class="active" data-i18n="nav.home">首页</a>
+      <a href="#features" data-i18n="nav.features">产品介绍</a>
+      <a href="#preview" data-i18n="nav.preview">效果预览</a>
+      <a href="#start" data-i18n="nav.start">快速开始</a>
+      <a href="#deploy" data-i18n="nav.deploy">部署文档</a>
+      <a href="#faq" data-i18n="nav.faq">常见问题</a>
+      <a href="#donate"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
     </nav>
 
     <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
       <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
       <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
          target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
         <img src="assets/github.svg" alt="" width="17" height="17" />
       </a>
       <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
-         target="_blank" rel="noopener noreferrer">免费下载</a>
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
       <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
     </div>
   </div>
@@ -57,37 +60,37 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="pill"><span class="pill-dot">✦</span> MIT 开源 · 免费商用</span>
+        <span class="pill"><span class="pill-dot">✦</span> <span data-i18n="hero.pill">MIT 开源 · 免费商用</span></span>
 
-        <h1>把智能客服<br><span class="grad">交给网页去配</span></h1>
+        <h1><span data-i18n="hero.title1">把智能客服</span><br><span class="grad" data-i18n="hero.title2">交给网页去配</span></h1>
 
-        <p class="hero-sub">
+        <p class="hero-sub" data-i18n="hero.sub">
           基于 <b>FastAPI + RAG</b> 的智能客服系统。装完依赖点一下运行，
           换模型、调参数、传知识库全部在管理后台完成 ——
           <b>不改配置文件，不跑初始化脚本，不重启服务。</b>
         </p>
 
         <div class="hero-tags">
-          <span><i>🤖</i> 15 家模型厂商</span>
-          <span><i>🗂</i> 三种向量库</span>
-          <span><i>⚡</i> SSE 流式输出</span>
-          <span><i>🪟</i> 组件零依赖</span>
+          <span><i>🤖</i> <span data-i18n="hero.tag1">15 家模型厂商</span></span>
+          <span><i>🗂</i> <span data-i18n="hero.tag2">三种向量库</span></span>
+          <span><i>⚡</i> <span data-i18n="hero.tag3">SSE 流式输出</span></span>
+          <span><i>🪟</i> <span data-i18n="hero.tag4">组件零依赖</span></span>
         </div>
 
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
              target="_blank" rel="noopener noreferrer">
             <img src="assets/github.svg" alt="" width="18" height="18" style="filter:brightness(0) invert(1)" />
-            前往 GitHub 下载
+            <span data-i18n="hero.ctaPrimary">前往 GitHub 下载</span>
           </a>
-          <a class="btn btn-ghost btn-lg" href="#preview">查看效果 →</a>
+          <a class="btn btn-ghost btn-lg" href="#preview"><span data-i18n="hero.ctaGhost">查看效果 →</span></a>
         </div>
 
         <div class="hero-meta">
-          <span>✅ Python 3.11+</span>
-          <span>✅ 无需 GPU</span>
-          <span>✅ 54 项测试</span>
-          <span>✅ 中英文档</span>
+          <span>✅ <span data-i18n="hero.meta1">Python 3.11+</span></span>
+          <span>✅ <span data-i18n="hero.meta2">无需 GPU</span></span>
+          <span>✅ <span data-i18n="hero.meta3">54 项测试</span></span>
+          <span>✅ <span data-i18n="hero.meta4">中英文档</span></span>
         </div>
       </div>
 
@@ -95,21 +98,21 @@
         <picture class="shot shot-main">
           <source srcset="assets/ai_kefu_model.webp" type="image/webp" />
           <img src="assets/ai_kefu_model.png" alt="管理后台 · 模型配置界面"
-               width="1512" height="827" />
+               width="2662" height="1654" />
         </picture>
         <picture class="shot-float">
           <source srcset="assets/ai_kefu_yanshi.webp" type="image/webp" />
           <img src="assets/ai_kefu_yanshi.png" alt="嵌入网站后的客服窗口"
-               width="700" height="600" loading="lazy" />
+               width="968" height="1241" loading="lazy" />
         </picture>
       </div>
     </div>
 
     <div class="stats reveal">
-      <div class="stat"><div class="stat-n" data-to="15">0</div><div class="stat-l">模型厂商预设</div></div>
-      <div class="stat"><div class="stat-n" data-to="24">0</div><div class="stat-l">API 端点</div></div>
-      <div class="stat"><div class="stat-n" data-to="54">0</div><div class="stat-l">自动化测试</div></div>
-      <div class="stat"><div class="stat-n" data-suffix="KB" data-to="19">0</div><div class="stat-l">前端组件体积</div></div>
+      <div class="stat"><div class="stat-n" data-to="15">0</div><div class="stat-l" data-i18n="stat.label1">模型厂商预设</div></div>
+      <div class="stat"><div class="stat-n" data-to="24">0</div><div class="stat-l" data-i18n="stat.label2">API 端点</div></div>
+      <div class="stat"><div class="stat-n" data-to="54">0</div><div class="stat-l" data-i18n="stat.label3">自动化测试</div></div>
+      <div class="stat"><div class="stat-n" data-suffix="KB" data-to="19">0</div><div class="stat-l" data-i18n="stat.label4">前端组件体积</div></div>
     </div>
   </div>
 </section>
@@ -118,64 +121,64 @@
 <section class="sec sec-tint" id="features">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">产品介绍</span>
-      <h2>不只是能跑，是能交给别人维护</h2>
-      <p>大多数 RAG 项目绕不开「改配置 → 跑脚本 → 重启」。这个项目把这些全搬到了网页上。</p>
+      <span class="sec-tag" data-i18n="features.tag">产品介绍</span>
+      <h2 data-i18n="features.title">不只是能跑，是能交给别人维护</h2>
+      <p data-i18n="features.sub">大多数 RAG 项目绕不开「改配置 → 跑脚本 → 重启」。这个项目把这些全搬到了网页上。</p>
     </div>
 
     <div class="cards">
       <div class="card reveal">
         <div class="card-ico">🤖</div>
-        <h3>15 家厂商，选中就自动填</h3>
-        <p>DeepSeek、通义千问、火山方舟、智谱、Kimi、千帆、OpenAI、Claude、Gemini、Ollama… 选中厂商自动填 Base URL 和模型名，点「🔄」还能拉取你账号真正可用的模型列表。</p>
+        <h3 data-i18n="features.c1.title">15 家厂商，选中就自动填</h3>
+        <p data-i18n="features.c1.desc">DeepSeek、通义千问、火山方舟、智谱、Kimi、千帆、OpenAI、Claude、Gemini、Ollama… 选中厂商自动填 Base URL 和模型名，点「🔄」还能拉取你账号真正可用的模型列表。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🔁</div>
-        <h3>双协议适配</h3>
-        <p>OpenAI 的 <code>/chat/completions</code> 和 Anthropic 的 <code>/messages</code> 都支持，切协议自动更新地址。认证头两种都发，兼容各家网关的实现差异。</p>
+        <h3 data-i18n="features.c2.title">双协议适配</h3>
+        <p data-i18n="features.c2.desc">OpenAI 的 <code>/chat/completions</code> 和 Anthropic 的 <code>/messages</code> 都支持，切协议自动更新地址。认证头两种都发，兼容各家网关的实现差异。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🧠</div>
-        <h3>结构感知切分</h3>
-        <p>识别<code>【章节】</code>、Markdown 标题、<code>第X章</code>、Q&amp;A 对、Excel 工作表，沿语义边界切分并保留标题上下文。实测检索得分从 0.719 提升到 0.791。</p>
+        <h3 data-i18n="features.c3.title">结构感知切分</h3>
+        <p data-i18n="features.c3.desc">识别<code>【章节】</code>、Markdown 标题、<code>第X章</code>、Q&amp;A 对、Excel 工作表，沿语义边界切分并保留标题上下文。实测检索得分从 0.719 提升到 0.791。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🗂</div>
-        <h3>三种向量库</h3>
-        <p>Chroma（本地文件、零部署）、Qdrant（生产级）、Milvus（含零安装 Lite 模式）。同一套接口，页面上切换。</p>
+        <h3 data-i18n="features.c4.title">三种向量库</h3>
+        <p data-i18n="features.c4.desc">Chroma（本地文件、零部署）、Qdrant（生产级）、Milvus（含零安装 Lite 模式）。同一套接口，页面上切换。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🎯</div>
-        <h3>回答策略可选</h3>
-        <p>默认严格 RAG：资料外一律拒答，每句话都能追溯到你的文档。也可以开关允许 AI 用自身知识补充回答。</p>
+        <h3 data-i18n="features.c5.title">回答策略可选</h3>
+        <p data-i18n="features.c5.desc">默认严格 RAG：资料外一律拒答，每句话都能追溯到你的文档。也可以开关允许 AI 用自身知识补充回答。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🪟</div>
-        <h3>组件零依赖</h3>
-        <p>单文件原生 JS，19KB，免构建免打包。内置 Markdown 渲染和链接识别，支持文件上传。丢到任何页面都能跑。</p>
+        <h3 data-i18n="features.c6.title">组件零依赖</h3>
+        <p data-i18n="features.c6.desc">单文件原生 JS，19KB，免构建免打包。内置 Markdown 渲染和链接识别，支持文件上传。丢到任何页面都能跑。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">⚡</div>
-        <h3>断点续传入库</h3>
-        <p>大知识库入库遇到厂商配额限制会自动降批、退避重试。中断后进度保留，再点「入库」从上次位置继续，不重复消耗配额。</p>
+        <h3 data-i18n="features.c7.title">断点续传入库</h3>
+        <p data-i18n="features.c7.desc">大知识库入库遇到厂商配额限制会自动降批、退避重试。中断后进度保留，再点「入库」从上次位置继续，不重复消耗配额。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">📲</div>
-        <h3>跨平台嵌入</h3>
-        <p>网站、微信小程序 <code>web-view</code>、Electron、Tauri、iOS/Android WebView 全覆盖。三种嵌入方式，代码一键复制。</p>
+        <h3 data-i18n="features.c8.title">跨平台嵌入</h3>
+        <p data-i18n="features.c8.desc">网站、微信小程序 <code>web-view</code>、Electron、Tauri、iOS/Android WebView 全覆盖。三种嵌入方式，代码一键复制。</p>
       </div>
 
       <div class="card reveal">
         <div class="card-ico">🔓</div>
-        <h3>MIT 协议</h3>
-        <p>完全开源免费，可商用、可二次开发、可闭源分发。代码里留了大量「为什么是这个值」的注释，方便你改。</p>
+        <h3 data-i18n="features.c9.title">MIT 协议</h3>
+        <p data-i18n="features.c9.desc">完全开源免费，可商用、可二次开发、可闭源分发。代码里留了大量「为什么是这个值」的注释，方便你改。</p>
       </div>
     </div>
   </div>
@@ -185,32 +188,32 @@
 <section class="sec" id="preview">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">效果预览</span>
-      <h2>每个界面都在解决一个具体问题</h2>
-      <p>点击标签切换查看</p>
+      <span class="sec-tag" data-i18n="preview.tag">效果预览</span>
+      <h2 data-i18n="preview.title">每个界面都在解决一个具体问题</h2>
+      <p data-i18n="preview.sub">点击标签切换查看</p>
     </div>
 
     <div class="tabs reveal" id="tabs">
-      <button class="tab active" data-p="p1">🤖 模型配置</button>
-      <button class="tab" data-p="p2">🔍 RAG 设置</button>
-      <button class="tab" data-p="p3">🧠 向量库</button>
-      <button class="tab" data-p="p8">📄 知识文档</button>
-      <button class="tab" data-p="p4">💬 客服信息</button>
-      <button class="tab" data-p="p5">🪟 聊天预览</button>
-      <button class="tab" data-p="p6">🌐 嵌入指南</button>
-      <button class="tab" data-p="p7">✨ 实际效果</button>
+      <button class="tab active" data-p="p1" data-i18n="preview.tabs.t1">🤖 模型配置</button>
+      <button class="tab" data-p="p2" data-i18n="preview.tabs.t2">🔍 RAG 设置</button>
+      <button class="tab" data-p="p3" data-i18n="preview.tabs.t3">🧠 向量库</button>
+      <button class="tab" data-p="p8" data-i18n="preview.tabs.t8">📄 知识文档</button>
+      <button class="tab" data-p="p4" data-i18n="preview.tabs.t4">💬 客服信息</button>
+      <button class="tab" data-p="p5" data-i18n="preview.tabs.t5">🪟 聊天预览</button>
+      <button class="tab" data-p="p6" data-i18n="preview.tabs.t6"><span data-i18n="deploy.btn.embed">🌐 嵌入指南</span></button>
+      <button class="tab" data-p="p7" data-i18n="preview.tabs.t7">✨ 实际效果</button>
     </div>
 
     <div class="panel active" id="p1">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>选厂商就自动填好</h3>
-          <p>15 项厂商预设，选中后 Base URL 和默认模型自动填充，协议下拉按该厂商实际支持的协议动态生成。</p>
+          <h3 data-i18n="preview.p1.title">选厂商就自动填好</h3>
+          <p data-i18n="preview.p1.desc">15 项厂商预设，选中后 Base URL 和默认模型自动填充，协议下拉按该厂商实际支持的协议动态生成。</p>
           <ul>
-            <li>填完 Key 点<strong>「测试连接」</strong>，直接看到模型真实回复</li>
-            <li>点<strong>「🔄」</strong>调厂商接口，拉取你账号能用的模型列表</li>
-            <li>向量模型可<strong>一键复用</strong>对话模型的 Key 和地址</li>
-            <li><strong>自动探测维度</strong>并同步到向量库配置</li>
+            <li data-i18n="preview.p1.i1">填完 Key 点<strong>「测试连接」</strong>，直接看到模型真实回复</li>
+            <li data-i18n="preview.p1.i2">点<strong>「🔄」</strong>调厂商接口，拉取你账号能用的模型列表</li>
+            <li data-i18n="preview.p1.i3">向量模型可<strong>一键复用</strong>对话模型的 Key 和地址</li>
+            <li data-i18n="preview.p1.i4"><strong>自动探测维度</strong>并同步到向量库配置</li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -223,13 +226,13 @@
     <div class="panel" id="p2">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>参数不用猜，能预览</h3>
-          <p>Top-K、相似度阈值、切分策略都在这里。关键是那个「🔍 预览切分效果」按钮。</p>
+          <h3 data-i18n="preview.p2.title">参数不用猜，能预览</h3>
+          <p data-i18n="preview.p2.desc">Top-K、相似度阈值、切分策略都在这里。关键是那个「🔍 预览切分效果」按钮。</p>
           <ul>
-            <li>选文档或粘贴文本，<strong>立刻看到切成多少片</strong></li>
-            <li>显示每片长度分布和<strong>章节归属</strong></li>
-            <li>不用真的入库，<strong>不消耗 embedding 配额</strong></li>
-            <li>回答策略开关：严格 RAG / 允许自主回答</li>
+            <li data-i18n="preview.p2.i1">选文档或粘贴文本，<strong>立刻看到切成多少片</strong></li>
+            <li data-i18n="preview.p2.i2">显示每片长度分布和<strong>章节归属</strong></li>
+            <li data-i18n="preview.p2.i3">不用真的入库，<strong>不消耗 embedding 配额</strong></li>
+            <li data-i18n="preview.p2.i4">回答策略开关：严格 RAG / 允许自主回答</li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -242,13 +245,13 @@
     <div class="panel" id="p3">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>三选一，只显示相关字段</h3>
-          <p>选中哪个向量库就只显示它需要的参数，不会让你对着一堆无关配置发愁。</p>
+          <h3 data-i18n="preview.p3.title">三选一，只显示相关字段</h3>
+          <p data-i18n="preview.p3.desc">选中哪个向量库就只显示它需要的参数，不会让你对着一堆无关配置发愁。</p>
           <ul>
-            <li><strong>Chroma</strong> — 本地文件持久化，零部署</li>
-            <li><strong>Qdrant</strong> — Rust 实现，生产级</li>
-            <li><strong>Milvus</strong> — 填 <code>.db</code> 路径即用 Lite 模式，无需 etcd/minio</li>
-            <li>维度不匹配时页面会<strong>自动同步修正</strong></li>
+            <li data-i18n="preview.p3.i1"><strong>Chroma</strong> — 本地文件持久化，零部署</li>
+            <li data-i18n="preview.p3.i2"><strong>Qdrant</strong> — Rust 实现，生产级</li>
+            <li data-i18n="preview.p3.i3"><strong>Milvus</strong> — 填 <code>.db</code> 路径即用 Lite 模式，无需 etcd/minio</li>
+            <li data-i18n="preview.p3.i4">维度不匹配时页面会<strong>自动同步修正</strong></li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -261,13 +264,13 @@
     <div class="panel" id="p8">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>拖进去，剩下自动做</h3>
-          <p>支持 txt / md / docx / xlsx / pdf，单文件默认上限 20MB，上传后自动解析入库。</p>
+          <h3 data-i18n="preview.p8.title">拖进去，剩下自动做</h3>
+          <p data-i18n="preview.p8.desc">支持 txt / md / docx / xlsx / pdf，单文件默认上限 20MB，上传后自动解析入库。</p>
           <ul>
-            <li>拖拽上传，<strong>实时显示入库进度</strong>和分片数</li>
-            <li>遇厂商配额限制会<strong>自动降批、退避重试</strong></li>
-            <li>中断后进度保留，再点「入库」<strong>从上次位置继续</strong></li>
-            <li>状态标记为<strong>就绪</strong>才会进入检索</li>
+            <li data-i18n="preview.p8.i1">拖拽上传，<strong>实时显示入库进度</strong>和分片数</li>
+            <li data-i18n="preview.p8.i2">遇厂商配额限制会<strong>自动降批、退避重试</strong></li>
+            <li data-i18n="preview.p8.i3">中断后进度保留，再点「入库」<strong>从上次位置继续</strong></li>
+            <li data-i18n="preview.p8.i4">状态标记为<strong>就绪</strong>才会进入检索</li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -280,13 +283,13 @@
     <div class="panel" id="p4">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>改一次，所有站点生效</h3>
-          <p>名称、头像、欢迎语、联系方式在这里配置。</p>
+          <h3 data-i18n="preview.p4.title">改一次，所有站点生效</h3>
+          <p data-i18n="preview.p4.desc">名称、头像、欢迎语、联系方式在这里配置。</p>
           <ul>
-            <li>所有已嵌入的组件<strong>启动时自动来读</strong>这份配置</li>
-            <li>不用去改每个站点的嵌入代码</li>
-            <li>头像支持图片 URL，<strong>加载失败自动退回首字</strong></li>
-            <li>联系方式会显示在客服窗口头部</li>
+            <li data-i18n="preview.p4.i1">所有已嵌入的组件<strong>启动时自动来读</strong>这份配置</li>
+            <li data-i18n="preview.p4.i2">不用去改每个站点的嵌入代码</li>
+            <li data-i18n="preview.p4.i3">头像支持图片 URL，<strong>加载失败自动退回首字</strong></li>
+            <li data-i18n="preview.p4.i4">联系方式会显示在客服窗口头部</li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -299,13 +302,13 @@
     <div class="panel" id="p5">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>后台里直接测</h3>
-          <p>配完不用切页面，就在管理后台里提问验证效果。</p>
+          <h3 data-i18n="preview.p5.title">后台里直接测</h3>
+          <p data-i18n="preview.p5.desc">配完不用切页面，就在管理后台里提问验证效果。</p>
           <ul>
-            <li>用 iframe 内嵌<strong>真实组件</strong>，与线上表现一致</li>
-            <li>Markdown 正常渲染：<strong>加粗、列表、代码块</strong></li>
-            <li>文章链接是<strong>可点击的超链接</strong></li>
-            <li>SSE 流式输出，逐字显示</li>
+            <li data-i18n="preview.p5.i1">用 iframe 内嵌<strong>真实组件</strong>，与线上表现一致</li>
+            <li data-i18n="preview.p5.i2">Markdown 正常渲染：<strong>加粗、列表、代码块</strong></li>
+            <li data-i18n="preview.p5.i3">文章链接是<strong>可点击的超链接</strong></li>
+            <li data-i18n="preview.p5.i4">SSE 流式输出，逐字显示</li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -318,13 +321,13 @@
     <div class="panel" id="p6">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>三种方式，一键复制</h3>
-          <p>不管你的站点是什么技术栈，总有一种能接。</p>
+          <h3 data-i18n="preview.p6.title">三种方式，一键复制</h3>
+          <p data-i18n="preview.p6.desc">不管你的站点是什么技术栈，总有一种能接。</p>
           <ul>
-            <li><strong>&lt;script&gt; 标签</strong> — 两行代码，最简单</li>
-            <li><strong>iframe</strong> — 完全隔离，样式互不影响</li>
-            <li><strong>小程序 web-view</strong> — 微信/支付宝/抖音</li>
-            <li>代码里的域名会<strong>自动替换成你的实际地址</strong></li>
+            <li data-i18n="preview.p6.i1"><strong>&lt;script&gt; 标签</strong> — 两行代码，最简单</li>
+            <li data-i18n="preview.p6.i2"><strong>iframe</strong> — 完全隔离，样式互不影响</li>
+            <li data-i18n="preview.p6.i3"><strong>小程序 web-view</strong> — 微信/支付宝/抖音</li>
+            <li data-i18n="preview.p6.i4">代码里的域名会<strong>自动替换成你的实际地址</strong></li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -337,13 +340,13 @@
     <div class="panel" id="p7">
       <div class="panel-box">
         <div class="panel-txt">
-          <h3>装到网站上是这样</h3>
-          <p>右下角一个浮动按钮，点开就是聊天窗口。</p>
+          <h3 data-i18n="preview.p7.title">装到网站上是这样</h3>
+          <p data-i18n="preview.p7.desc">右下角一个浮动按钮，点开就是聊天窗口。</p>
           <ul>
-            <li>浮动按钮位置<strong>可选左右</strong></li>
-            <li>主题色可配，<strong>适配你的品牌</strong></li>
-            <li>支持在聊天窗口里<strong>直接上传文件</strong></li>
-            <li>PC / 平板 / 手机<strong>响应式适配</strong></li>
+            <li data-i18n="preview.p7.i1">浮动按钮位置<strong>可选左右</strong></li>
+            <li data-i18n="preview.p7.i2">主题色可配，<strong>适配你的品牌</strong></li>
+            <li data-i18n="preview.p7.i3">支持在聊天窗口里<strong>直接上传文件</strong></li>
+            <li data-i18n="preview.p7.i4">PC / 平板 / 手机<strong>响应式适配</strong></li>
           </ul>
         </div>
         <picture class="panel-img">
@@ -359,16 +362,16 @@
 <section class="sec sec-tint" id="start">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">快速开始</span>
-      <h2>三步跑起来</h2>
-      <p>全程不需要编辑任何配置文件</p>
+      <span class="sec-tag" data-i18n="start.tag">快速开始</span>
+      <h2 data-i18n="start.title">三步跑起来</h2>
+      <p data-i18n="start.sub">全程不需要编辑任何配置文件</p>
     </div>
 
     <div class="steps">
       <div class="step reveal">
         <div class="step-n">1</div>
-        <h3>装依赖</h3>
-        <p>克隆仓库，建虚拟环境，装依赖。</p>
+        <h3 data-i18n="start.s1.title">装依赖</h3>
+        <p data-i18n="start.s1.desc">克隆仓库，建虚拟环境，装依赖。</p>
         <div class="code">
 <button class="copy">复制</button><span class="k">git</span> clone <span class="s">https://github.com/vfaner/intelligent-customer-service.git</span>
 <span class="k">cd</span> intelligent-customer-service/backend
@@ -379,35 +382,35 @@
 
       <div class="step reveal">
         <div class="step-n">2</div>
-        <h3>启动</h3>
-        <p>PyCharm 右键 <code>run.py</code> → Run，或者命令行：</p>
+        <h3 data-i18n="start.s2.title">启动</h3>
+        <p data-i18n="start.s2.desc">PyCharm 右键 <code>run.py</code> → Run，或者命令行：</p>
         <div class="code">
 <button class="copy">复制</button><span class="k">python</span> run.py
 
 <span class="c"># 缺依赖时会提示当前解释器</span>
 <span class="c"># 对应的安装命令，也可以：</span>
 <span class="k">python</span> run.py --install</div>
-        <div class="note">启动后打印管理后台地址，直接点开即可。</div>
+        <div class="note" data-i18n="start.s2.note">启动后打印管理后台地址，直接点开即可。</div>
       </div>
 
       <div class="step reveal">
         <div class="step-n">3</div>
-        <h3>网页上配置</h3>
-        <p>访问 <code>localhost:8000/admin/</code></p>
+        <h3 data-i18n="start.s3.title">网页上配置</h3>
+        <p data-i18n="start.s3.desc">访问 <code>localhost:8000/admin/</code></p>
         <div class="code">
-<span class="c"># 1. 顶部横幅 → 点「一键初始化」</span>
-<span class="c"># 2. 模型配置 → 填 Key → 测试连接</span>
-<span class="c"># 3. 向量模型 → 复用 Key → 探测维度</span>
-<span class="c"># 4. 知识文档 → 拖入文件 → 自动入库</span>
-<span class="c"># 5. 聊天预览 → 提问验证</span></div>
-        <div class="note"><b>不需要</b>编辑 <code>.env</code> 或执行 <code>init_db.py</code>。</div>
+<span class="c" data-i18n="start.step3.l1"># 1. 顶部横幅 → 点「一键初始化」</span>
+<span class="c" data-i18n="start.step3.l2"># 2. 模型配置 → 填 Key → 测试连接</span>
+<span class="c" data-i18n="start.step3.l3"># 3. 向量模型 → 复用 Key → 探测维度</span>
+<span class="c" data-i18n="start.step3.l4"># 4. 知识文档 → 拖入文件 → 自动入库</span>
+<span class="c" data-i18n="start.step3.l5"># 5. 聊天预览 → 提问验证</span></div>
+        <div class="note" data-i18n="start.s3.note"><b>不需要</b>编辑 <code>.env</code> 或执行 <code>init_db.py</code>。</div>
       </div>
     </div>
 
     <div class="doc-grid reveal" style="margin-top:26px">
       <div class="doc">
-        <h3>🪟 嵌入到你的网站</h3>
-        <p>两行代码，把客服装到任意页面。</p>
+        <h3 data-i18n="start.embed.title">🪟 嵌入到你的网站</h3>
+        <p data-i18n="start.embed.desc">两行代码，把客服装到任意页面。</p>
         <div class="code">
 <button class="copy">复制</button>&lt;<span class="k">script</span> src=<span class="s">"https://你的域名/widget/customer-service.js?v=1"</span>&gt;&lt;/<span class="k">script</span>&gt;
 &lt;<span class="k">script</span>&gt;
@@ -418,24 +421,22 @@
   });
 &lt;/<span class="k">script</span>&gt;</div>
         <div class="note">
-          客服名称、头像、欢迎语<b>不用写在这里</b> ——
-          组件会自动读取后台「客服信息」的配置。
-          <code>?v=1</code> 是缓存版本号，更新组件后递增。
+          <span data-i18n="start.embed.note">客服名称、头像、欢迎语<b>不用写在这里</b> —— 组件会自动读取后台「客服信息」的配置。<code>?v=1</code> 是缓存版本号，更新组件后递增。</span>
         </div>
       </div>
 
       <div class="doc">
-        <h3>⚙️ 环境要求</h3>
-        <p>门槛很低，不需要 GPU。</p>
+        <h3 data-i18n="start.env.title">⚙️ 环境要求</h3>
+        <p data-i18n="start.env.desc">门槛很低，不需要 GPU。</p>
         <div class="tbl-wrap">
           <table class="tbl">
-            <tr><th>项目</th><th>要求</th></tr>
-            <tr><td>Python</td><td>3.11+（已在 3.14 验证）</td></tr>
-            <tr><td>数据库</td><td>SQLite（默认，零配置）</td></tr>
-            <tr><td>向量库</td><td>Chroma（默认，零部署）</td></tr>
-            <tr><td>模型</td><td>任一厂商的 API Key</td></tr>
-            <tr><td>GPU</td><td><b>不需要</b>（推理在厂商侧）</td></tr>
-            <tr><td>Node.js</td><td>仅前端自检需要</td></tr>
+            <tr><th data-i18n="start.env.tbl.h1">项目</th><th data-i18n="start.env.tbl.h2">要求</th></tr>
+            <tr><td data-i18n="start.env.tbl.r1.k">Python</td><td data-i18n="start.env.tbl.r1.v">3.11+（已在 3.14 验证）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r2.k">数据库</td><td data-i18n="start.env.tbl.r2.v">SQLite（默认，零配置）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r3.k">向量库</td><td data-i18n="start.env.tbl.r3.v">Chroma（默认，零部署）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r4.k">模型</td><td data-i18n="start.env.tbl.r4.v">任一厂商的 API Key</td></tr>
+            <tr><td data-i18n="start.env.tbl.r5.k">GPU</td><td data-i18n="start.env.tbl.r5.v"><b>不需要</b>（推理在厂商侧）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r6.k">Node.js</td><td data-i18n="start.env.tbl.r6.v">仅前端自检需要</td></tr>
           </table>
         </div>
       </div>
@@ -447,15 +448,15 @@
 <section class="sec" id="deploy">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">部署文档</span>
-      <h2>部署到服务器</h2>
-      <p>两套方案任选，仓库里有完整的 <code>docs/DEPLOYMENT.md</code></p>
+      <span class="sec-tag" data-i18n="deploy.tag">部署文档</span>
+      <h2 data-i18n="deploy.title">部署到服务器</h2>
+      <p data-i18n="deploy.sub">两套方案任选，仓库里有完整的 <code>docs/DEPLOYMENT.md</code></p>
     </div>
 
     <div class="doc-grid">
       <div class="doc reveal">
-        <h3>🐳 Docker Compose</h3>
-        <p>环境隔离，一条命令起停，迁移方便。</p>
+        <h3 data-i18n="deploy.d1.title">🐳 Docker Compose</h3>
+        <p data-i18n="deploy.d1.desc">环境隔离，一条命令起停，迁移方便。</p>
         <div class="code">
 <button class="copy">复制</button><span class="c"># 装 Docker</span>
 <span class="k">curl</span> -fsSL <span class="s">https://get.docker.com</span> | sh
@@ -472,8 +473,8 @@
       </div>
 
       <div class="doc reveal">
-        <h3>🔧 systemd + Nginx</h3>
-        <p>不用 Docker，直接在宿主机跑。</p>
+        <h3 data-i18n="deploy.d2.title">🔧 systemd + Nginx</h3>
+        <p data-i18n="deploy.d2.desc">不用 Docker，直接在宿主机跑。</p>
         <div class="code">
 <button class="copy">复制</button><span class="c"># 建专用用户（不要用 root 跑应用）</span>
 <span class="k">sudo</span> useradd -r -s /bin/false -d /opt/ics csapp
@@ -489,29 +490,29 @@
     </div>
 
     <div class="doc reveal" style="margin-top:22px">
-      <h3>⚠️ 三个必须知道的坑</h3>
-      <p>这三条是部署时最容易出问题的地方。</p>
+      <h3 data-i18n="deploy.pitfalls.title">⚠️ 三个必须知道的坑</h3>
+      <p data-i18n="deploy.pitfalls.desc">这三条是部署时最容易出问题的地方。</p>
 
       <div class="tbl-wrap" style="margin-bottom:18px">
         <table class="tbl">
-          <tr><th style="width:170px">问题</th><th>说明</th></tr>
+          <tr><th style="width:170px" data-i18n="deploy.pitfalls.tbl.h1">问题</th><th data-i18n="deploy.pitfalls.tbl.h2">说明</th></tr>
           <tr>
-            <td><b>只有 Nginx 该暴露公网</b></td>
-            <td>应用绑 <code>127.0.0.1:8000</code>。管理后台<b>没有内置登录</b>，直接对外等于把 API Key 配置页开放给所有人。推荐用 SSH 端口转发访问后台。</td>
+            <td data-i18n="deploy.pitfalls.r1.k"><b>只有 Nginx 该暴露公网</b></td>
+            <td data-i18n="deploy.pitfalls.r1.v">应用绑 <code>127.0.0.1:8000</code>。管理后台<b>没有内置登录</b>，直接对外等于把 API Key 配置页开放给所有人。推荐用 SSH 端口转发访问后台。</td>
           </tr>
           <tr>
-            <td><b>SSE 必须关缓冲</b></td>
-            <td>不关的话回答不会逐字出现，而是等全部生成完才一次性蹦出来，长回答还可能超时断开。</td>
+            <td data-i18n="deploy.pitfalls.r2.k"><b>SSE 必须关缓冲</b></td>
+            <td data-i18n="deploy.pitfalls.r2.v">不关的话回答不会逐字出现，而是等全部生成完才一次性蹦出来，长回答还可能超时断开。</td>
           </tr>
           <tr>
-            <td><b>iframe 尺寸要给够</b></td>
-            <td>需要 <code>400 × 636</code>，且 <code>background: transparent</code>。给小了面板被裁，不透明会露出白底。</td>
+            <td data-i18n="deploy.pitfalls.r3.k"><b>iframe 尺寸要给够</b></td>
+            <td data-i18n="deploy.pitfalls.r3.v">需要 <code>400 × 636</code>，且 <code>background: transparent</code>。给小了面板被裁，不透明会露出白底。</td>
           </tr>
         </table>
       </div>
 
       <div class="code">
-<button class="copy">复制</button><span class="c"># Nginx 关键配置：SSE 流式问答必须关闭缓冲</span>
+<button class="copy">复制</button><span class="c" data-i18n="deploy.nginxComment"># Nginx 关键配置：SSE 流式问答必须关闭缓冲</span>
 <span class="k">location</span> /api/chat/stream {
     proxy_pass <span class="s">http://127.0.0.1:8000</span>;
     proxy_http_version <span class="s">1.1</span>;
@@ -521,27 +522,22 @@
     proxy_read_timeout <span class="s">300s</span>;
 }
 
-<span class="c"># 文档入库耗时长，超时要放宽</span>
+<span class="c" data-i18n="deploy.ingestComment"># 文档入库耗时长，超时要放宽</span>
 <span class="k">location</span> /api/documents/process {
     proxy_pass <span class="s">http://127.0.0.1:8000</span>;
     proxy_read_timeout <span class="s">1800s</span>;
 }</div>
 
       <div class="note">
-        <b>安全清单</b>：换掉 <code>APP_SECRET_KEY</code> ·
-        <code>APP_DEBUG=false</code> ·
-        <code>CORS_ORIGINS</code> 限定域名 ·
-        管理后台加访问控制 · 启用 HTTPS · 不用 root 跑 ·
-        给聊天接口限流 · 定期备份 <code>backend/data/</code>
-        （<b>存着你的 API Key</b>，已被 <code>.gitignore</code> 排除）
+        <span data-i18n="deploy.securityNote"><b>安全清单</b>：换掉 <code>APP_SECRET_KEY</code> · <code>APP_DEBUG=false</code> · <code>CORS_ORIGINS</code> 限定域名 · 管理后台加访问控制 · 启用 HTTPS · 不用 root 跑 · 给聊天接口限流 · 定期备份 <code>backend/data/</code>（<b>存着你的 API Key</b>，已被 <code>.gitignore</code> 排除）</span>
       </div>
     </div>
 
     <div style="text-align:center;margin-top:34px" class="reveal">
       <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/DEPLOYMENT.md"
-         target="_blank" rel="noopener noreferrer">📖 查看完整部署文档</a>
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.full">📖 查看完整部署文档</span></a>
       <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md"
-         target="_blank" rel="noopener noreferrer">📡 API 文档</a>
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.api">📡 API 文档</span></a>
       <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/EMBED_GUIDE.md"
          target="_blank" rel="noopener noreferrer">🌐 嵌入指南</a>
     </div>
@@ -552,72 +548,72 @@
 <section class="sec sec-tint" id="faq">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">常见问题</span>
-      <h2>你可能会问</h2>
+      <span class="sec-tag" data-i18n="faq.tag">常见问题</span>
+      <h2 data-i18n="faq.title">你可能会问</h2>
     </div>
 
     <div class="faq">
       <details class="qa reveal" open>
-        <summary>真的完全免费吗？可以商用？</summary>
+        <summary data-i18n="faq.q1.q">真的完全免费吗？可以商用？</summary>
         <div class="qa-body">
-          <p>是。MIT 协议，可商用、可二次开发、可闭源分发，不用付费也不用署名（保留 LICENSE 即可）。</p>
-          <p>唯一的成本是<b>模型厂商的 API 费用</b>，这部分直接跟厂商结算，项目本身不收任何费用、不做中间层。</p>
+          <p data-i18n="faq.q1.a1">是。MIT 协议，可商用、可二次开发、可闭源分发，不用付费也不用署名（保留 LICENSE 即可）。</p>
+          <p data-i18n="faq.q1.a2">唯一的成本是<b>模型厂商的 API 费用</b>，这部分直接跟厂商结算，项目本身不收任何费用、不做中间层。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>没有 GPU 能跑吗？服务器要什么配置？</summary>
+        <summary data-i18n="faq.q2.q">没有 GPU 能跑吗？服务器要什么配置？</summary>
         <div class="qa-body">
-          <p><b>不需要 GPU</b> —— 模型推理都在厂商侧，本机只做检索和编排。</p>
-          <p>小规模（&lt;1 万片段）2 核 2G 就够；中等规模建议 2 核 4G。注意向量数据比想象的占空间：实测 12,596 个片段（2048 维）的 Chroma 目录约 163MB。</p>
+          <p data-i18n="faq.q2.a1"><b>不需要 GPU</b> —— 模型推理都在厂商侧，本机只做检索和编排。</p>
+          <p data-i18n="faq.q2.a2">小规模（&lt;1 万片段）2 核 2G 就够；中等规模建议 2 核 4G。注意向量数据比想象的占空间：实测 12,596 个片段（2048 维）的 Chroma 目录约 163MB。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>支持哪些文档格式？中文效果怎么样？</summary>
+        <summary data-i18n="faq.q3.q">支持哪些文档格式？中文效果怎么样？</summary>
         <div class="qa-body">
-          <p>支持 <code>txt</code> / <code>md</code> / <code>docx</code> / <code>xlsx</code> / <code>pdf</code>，单文件默认上限 20MB。</p>
-          <p>切分器<b>针对中文做了专门处理</b>：识别<code>【章节】</code>、<code>第X章</code>、中文标点边界，Q&amp;A 问答对不会被拆开。相关性阈值也是按中文 embedding 的实际分数分布调的 —— 中文里即使内容无关相似度也有 0.65 左右，所以单独引入了一个 0.76 的相关性分界线。</p>
+          <p data-i18n="faq.q3.a1">支持 <code>txt</code> / <code>md</code> / <code>docx</code> / <code>xlsx</code> / <code>pdf</code>，单文件默认上限 20MB。</p>
+          <p data-i18n="faq.q3.a2">切分器<b>针对中文做了专门处理</b>：识别<code>【章节】</code>、<code>第X章</code>、中文标点边界，Q&amp;A 问答对不会被拆开。相关性阈值也是按中文 embedding 的实际分数分布调的 —— 中文里即使内容无关相似度也有 0.65 左右，所以单独引入了一个 0.76 的相关性分界线。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>问什么都回「知识库中没有相关信息」怎么办？</summary>
+        <summary data-i18n="faq.q4.q">问什么都回「知识库中没有相关信息」怎么办？</summary>
         <div class="qa-body">
-          <p>按顺序检查：① 文档状态是否为<b>就绪</b>且分片数 &gt; 0；② 把<b>相似度阈值</b>调低（默认 0.5）；③ 用「预览切分效果」确认文档被合理切分。</p>
-          <p>如果希望资料外的问题也能回答，到「RAG 设置」开启<b>自主回答</b>开关。</p>
+          <p data-i18n="faq.q4.a1">按顺序检查：① 文档状态是否为<b>就绪</b>且分片数 &gt; 0；② 把<b>相似度阈值</b>调低（默认 0.5）；③ 用「预览切分效果」确认文档被合理切分。</p>
+          <p data-i18n="faq.q4.a2">如果希望资料外的问题也能回答，到「RAG 设置」开启<b>自主回答</b>开关。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>入库很慢或者中途失败？</summary>
+        <summary data-i18n="faq.q5.q">入库很慢或者中途失败？</summary>
         <div class="qa-body">
-          <p>多半是 embedding 厂商的配额限制（实测火山方舟的配额是长周期累计的）。</p>
-          <p>项目已做<b>断点续传</b>：中断后进度保留，再点「入库」从上次位置继续，已完成的片段不会重复消耗配额。大知识库建议用 <code>scripts/ingest_retry.py</code> 挂后台跑。</p>
+          <p data-i18n="faq.q5.a1">多半是 embedding 厂商的配额限制（实测火山方舟的配额是长周期累计的）。</p>
+          <p data-i18n="faq.q5.a2">项目已做<b>断点续传</b>：中断后进度保留，再点「入库」从上次位置继续，已完成的片段不会重复消耗配额。大知识库建议用 <code>scripts/ingest_retry.py</code> 挂后台跑。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>管理后台有登录吗？部署后安全吗？</summary>
+        <summary data-i18n="faq.q6.q">管理后台有登录吗？部署后安全吗？</summary>
         <div class="qa-body">
-          <p><b>目前没有内置登录</b> —— 这一点必须说清楚。所以千万不要把后台直接暴露在公网。</p>
-          <p>部署文档里给了三种保护方式，最推荐 SSH 端口转发（后台完全不对外开放）。另外 API Key 目前只做了 base64 混淆<b>不是加密</b>，生产环境应该换成 KMS / Vault。</p>
+          <p data-i18n="faq.q6.a1"><b>目前没有内置登录</b> —— 这一点必须说清楚。所以千万不要把后台直接暴露在公网。</p>
+          <p data-i18n="faq.q6.a2">部署文档里给了三种保护方式，最推荐 SSH 端口转发（后台完全不对外开放）。另外 API Key 目前只做了 base64 混淆<b>不是加密</b>，生产环境应该换成 KMS / Vault。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>可以只用某一个厂商吗？会不会绑定？</summary>
+        <summary data-i18n="faq.q7.q">可以只用某一个厂商吗？会不会绑定？</summary>
         <div class="qa-body">
-          <p>不绑定。15 项预设只是帮你省去查文档填地址的功夫，随时可以在页面上切换。</p>
-          <p>还有两个<b>自定义槽位</b>：任何兼容 OpenAI 或 Anthropic 接口的服务都能接 —— 自建 vLLM、one-api、LiteLLM、Ollama 本地模型都可以。</p>
+          <p data-i18n="faq.q7.a1">不绑定。15 项预设只是帮你省去查文档填地址的功夫，随时可以在页面上切换。</p>
+          <p data-i18n="faq.q7.a2">还有两个<b>自定义槽位</b>：任何兼容 OpenAI 或 Anthropic 接口的服务都能接 —— 自建 vLLM、one-api、LiteLLM、Ollama 本地模型都可以。</p>
         </div>
       </details>
 
       <details class="qa reveal">
-        <summary>能嵌到微信小程序里吗？</summary>
+        <summary data-i18n="faq.q8.q">能嵌到微信小程序里吗？</summary>
         <div class="qa-body">
-          <p>可以，通过小程序的 <code>web-view</code> 组件加载。仓库里的 <code>docs/EMBED_GUIDE.md</code> 有微信/支付宝/抖音各平台的具体做法，以及 Electron、Tauri、iOS/Android WebView 的接入方式。</p>
-          <p>注意需要在小程序后台把域名加入<b>业务域名白名单</b>。</p>
+          <p data-i18n="faq.q8.a1">可以，通过小程序的 <code>web-view</code> 组件加载。仓库里的 <code>docs/EMBED_GUIDE.md</code> 有微信/支付宝/抖音各平台的具体做法，以及 Electron、Tauri、iOS/Android WebView 的接入方式。</p>
+          <p data-i18n="faq.q8.a2">注意需要在小程序后台把域名加入<b>业务域名白名单</b>。</p>
         </div>
       </details>
     </div>
@@ -628,17 +624,17 @@
 <section class="sec" id="donate">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-tag">捐赠支持</span>
-      <h2>请作者喝杯咖啡</h2>
-      <p>这个项目是免费开源的。如果它帮你省下了时间，可以考虑打赏 —— 完全自愿。</p>
+      <span class="sec-tag" data-i18n="donate.tag">捐赠支持</span>
+      <h2 data-i18n="donate.title">请作者喝杯咖啡</h2>
+      <p data-i18n="donate.desc">这个项目是免费开源的。如果它帮你省下了时间，可以考虑打赏 —— 完全自愿。</p>
     </div>
 
     <div class="donate-box reveal">
       <img src="assets/donate.png" alt="" width="52" height="52" style="margin:0 auto" />
       <div class="pay-tabs" id="payTabs">
-        <button class="pay-tab active" data-pay="wechat">💬 微信</button>
-        <button class="pay-tab" data-pay="alipay">🅰 支付宝</button>
-        <button class="pay-tab" data-pay="qq">🐧 QQ</button>
+        <button class="pay-tab active" data-pay="wechat"><span data-i18n="donate.pay.wechat">💬 微信</span></button>
+        <button class="pay-tab" data-pay="alipay"><span data-i18n="donate.pay.alipay">🅰 支付宝</span></button>
+        <button class="pay-tab" data-pay="qq"><span data-i18n="donate.pay.qq">🐧 QQ</span></button>
       </div>
       <div class="qr-shell">
         <picture>
@@ -646,12 +642,10 @@
           <img id="qrImg" src="assets/wechat.png" alt="微信赞赏码" width="216" height="216" loading="lazy" />
         </picture>
       </div>
-      <div class="qr-tip" id="qrTip">用微信扫一扫</div>
+      <div class="qr-tip" id="qrTip" data-i18n="donate.hint.wechat">用微信扫一扫</div>
 
       <div class="note" style="text-align:left;margin-top:26px">
-        <b>不打赏也完全没关系。</b>
-        点个 Star ⭐、提个 Issue、或者把项目推荐给需要的人，
-        对开源项目来说都是同样有价值的支持。
+        <span data-i18n="donate.note"><b>不打赏也完全没关系。</b>点个 Star ⭐、提个 Issue、或者把项目推荐给需要的人，对开源项目来说都是同样有价值的支持。</span>
       </div>
     </div>
   </div>
@@ -661,16 +655,16 @@
 <section class="sec sec-tint">
   <div class="wrap">
     <div class="cta reveal">
-      <h2>现在就把它跑起来</h2>
-      <p>克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
       <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
         <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
            target="_blank" rel="noopener noreferrer">
           <img src="assets/github.svg" alt="" width="18" height="18" />
-          免费下载源码
+          <span data-i18n="cta.primary">免费下载源码</span>
         </a>
         <a class="btn btn-ghost btn-lg" href="https://github.com/vfaner/intelligent-customer-service/issues"
-           target="_blank" rel="noopener noreferrer">提交反馈</a>
+           target="_blank" rel="noopener noreferrer"><span data-i18n="cta.ghost">提交反馈</span></a>
       </div>
     </div>
   </div>
@@ -682,48 +676,46 @@
     <div class="foot-grid">
       <div>
         <a href="#top" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
-        <p class="foot-desc">
-          基于 FastAPI + RAG 的开源智能客服平台。
-          装完点运行，剩下全在网页上配。
-        </p>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
       </div>
       <div>
-        <h4>产品</h4>
+        <h4 data-i18n="foot.product">产品</h4>
         <ul>
-          <li><a href="#features">产品介绍</a></li>
-          <li><a href="#preview">效果预览</a></li>
-          <li><a href="#start">快速开始</a></li>
-          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#features"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="#preview"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="#start"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="#faq"><span data-i18n="foot.link.faq">常见问题</span></a></li>
         </ul>
       </div>
       <div>
-        <h4>文档</h4>
+        <h4 data-i18n="foot.docs">文档</h4>
         <ul>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer">中文说明</a></li>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English</a></li>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API 文档</a></li>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">部署指南</a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
         </ul>
       </div>
       <div>
-        <h4>社区</h4>
+        <h4 data-i18n="foot.community">社区</h4>
         <ul>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></li>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer">问题反馈</a></li>
-          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer">版本发布</a></li>
-          <li><a href="#donate">捐赠支持</a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="#donate"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
         </ul>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span>
-      <span>Built with FastAPI · 前端零依赖</span>
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
     </div>
   </div>
 </footer>
 
 <button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
 
+<script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
