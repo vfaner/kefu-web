@@ -4,6 +4,18 @@
 > 零框架、零构建、零依赖，一个 HTML 文件跑完整站。
 > SEO 友好，支持中英双语，GitHub Actions 推送即部署。
 
+## 👀 效果预览
+
+<picture>
+  <source srcset="assets/kefu_shot.webp" type="image/webp" />
+  <img src="assets/kefu_shot.png" alt="官网效果预览" />
+</picture>
+
+**在线体验：**
+
+- 🌐 GitHub Pages：<https://vfaner.github.io/kefu-web>
+- 🇨🇳 国内镜像：<https://kefu.qqmu.com>
+
 ## ✨ 项目定位
 
 这是一个**产品官网 Landing Page**，用来展示和推广开源智能客服系统。
