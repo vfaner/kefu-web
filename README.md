@@ -4,6 +4,10 @@
 > 零框架、零构建、零依赖，一个 HTML 文件跑完整站。
 > SEO 友好，支持中英双语，GitHub Actions 推送即部署。
 
+[![GitHub](https://img.shields.io/badge/GitHub-vfaner%2Fkefu--web-blue?logo=github)](https://github.com/vfaner/kefu-web)
+[![Gitee](https://img.shields.io/badge/Gitee-super__rgh%2Fkefu--web-c71d23?logo=gitee)](https://gitee.com/super_rgh/kefu-web)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 ## 👀 效果预览
 
 <picture>
@@ -100,6 +104,18 @@ npx serve -l 5173
 1. 推送代码到 GitHub 仓库
 2. 仓库 **Settings → Pages → Source** 选 **GitHub Actions**
 3. 推送 `main` 分支自动部署，1-2 分钟生效
+
+### 部署到 Gitee Pages（国内镜像）
+
+仓库已同步到 Gitee：<https://gitee.com/super_rgh/kefu-web>
+
+1. 进入 Gitee 仓库 → 服务 → **Gitee Pages**
+2. 部署分支选 `main`，部署目录留空（根目录）
+3. 点击「启动」，等 1 分钟左右生成访问地址
+4. 也可以绑定自己的域名，国内访问速度更快
+
+> 每次代码更新后，Gitee Pages 需要手动点「更新」（免费版不支持自动部署），
+> 或者配置 Gitee Go 流水线实现自动更新。
 
 ### 部署到宝塔 / 自己的服务器
 
