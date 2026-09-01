@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>智能客服系统 · 开源 RAG 智能客服平台 | FastAPI + 向量知识库 + 15家模型厂商</title>
-<meta name="description" content="开源免费的 RAG 智能客服系统，基于 FastAPI + 向量数据库。支持 15 家模型厂商（DeepSeek/通义千问/火山方舟/Claude 等）、三种向量库、SSE 流式输出。网页配置，免部署免重启，零依赖组件可嵌入任意网站。MIT 协议，免费商用。" />
-<meta name="keywords" content="智能客服系统,RAG客服,开源客服,FastAPI客服,向量数据库,知识库问答,AI客服,在线客服,DeepSeek,通义千问,火山方舟,智谱AI,Kimi,千帆,客服机器人,文档问答,企业知识库" />
+<meta name="description" content="开源免费的 RAG 智能客服系统，基于 FastAPI + 向量数据库。支持 15 家模型厂商（DeepSeek/通义千问/火山方舟/Claude 等）、三种向量库、SSE 流式输出。管理后台带登录鉴权，界面支持简中/繁中/日语/英语四语言。网页配置，免部署免重启，零依赖组件可嵌入任意网站。MIT 协议，免费商用。" />
+<meta name="keywords" content="智能客服系统,RAG客服,开源客服,FastAPI客服,向量数据库,知识库问答,AI客服,在线客服,DeepSeek,通义千问,火山方舟,智谱AI,Kimi,千帆,客服机器人,文档问答,企业知识库,多语言客服,客服后台登录" />
 <meta name="author" content="vfaner" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="theme-color" content="#4f46e5" />
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:title" content="智能客服系统 · 开源 RAG 智能客服平台" />
-<meta property="og:description" content="基于 FastAPI + 向量数据库的开源智能客服系统。网页配置，15 家模型厂商，三种向量库，SSE 流式输出，零依赖组件嵌入。MIT 免费商用。" />
+<meta property="og:description" content="基于 FastAPI + 向量数据库的开源智能客服系统。网页配置，15 家模型厂商，三种向量库，SSE 流式输出，后台登录鉴权，四语言界面，零依赖组件嵌入。MIT 免费商用。" />
 <meta property="og:image" content="assets/ai_kefu_yanshi.png" />
 <meta property="og:image:width" content="3024" />
 <meta property="og:image:height" content="1654" />
@@ -33,10 +33,11 @@
   "@type": "SoftwareApplication",
   "name": "智能客服系统",
   "alternateName": "Intelligent Customer Service",
-  "description": "基于 FastAPI + RAG 的开源智能客服系统。支持 15 家模型厂商、三种向量库、结构感知切分，网页配置，零依赖组件嵌入任意网站。",
+  "description": "基于 FastAPI + RAG 的开源智能客服系统。支持 15 家模型厂商、三种向量库、结构感知切分，管理后台带登录鉴权与四语言界面，网页配置，零依赖组件嵌入任意网站。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Windows, macOS, Linux",
   "license": "https://opensource.org/licenses/MIT",
+  "inLanguage": ["zh-CN", "zh-TW", "ja", "en"],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -47,8 +48,8 @@
     "name": "vfaner"
   },
   "downloadUrl": "https://github.com/vfaner/intelligent-customer-service",
-  "softwareVersion": "latest",
-  "featureList": "RAG智能客服,向量知识库,15家模型厂商,SSE流式输出,结构感知切分,零依赖嵌入组件,MIT开源",
+  "softwareVersion": "1.1.1",
+  "featureList": "RAG智能客服,向量知识库,15家模型厂商,SSE流式输出,结构感知切分,后台登录鉴权,四语言界面,零依赖嵌入组件,MIT开源",
   "aggregateRating": {
     "@type": "AggregateRating",
     "ratingValue": "5",
@@ -103,6 +104,22 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "支持 txt / md / docx / xlsx / pdf，单文件默认上限 20MB。切分器针对中文做了专门处理，识别章节、Q&A 对，相关性阈值按中文 embedding 实际分布调校。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "管理后台有登录功能吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有。管理后台内置登录鉴权，首次启动自动创建默认账号 admin / 123456，登录有效期 7 天。配置类与文档类接口全部需要管理员 token，聊天接口与嵌入组件仍对访客公开。部署后第一件事是改掉默认密码并设置 APP_SECRET_KEY。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "界面支持多语言吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持简体中文、繁體中文、日本語、English 四种语言，管理后台、聊天组件、独立聊天页都能切换。默认语言按浏览器时区判断，不查 IP，纯内网离线部署同样有效。切换语言后 AI 回答也会跟着换语言。"
       }
     }
   ]
@@ -167,8 +184,8 @@
         <div class="hero-tags">
           <span><i>🤖</i> <span data-i18n="hero.tag1">15 家模型厂商</span></span>
           <span><i>🗂</i> <span data-i18n="hero.tag2">三种向量库</span></span>
-          <span><i>⚡</i> <span data-i18n="hero.tag3">SSE 流式输出</span></span>
-          <span><i>🪟</i> <span data-i18n="hero.tag4">组件零依赖</span></span>
+          <span><i>🔐</i> <span data-i18n="hero.tag3">后台登录鉴权</span></span>
+          <span><i>🌐</i> <span data-i18n="hero.tag4">四语言界面</span></span>
         </div>
 
         <div class="hero-cta">
@@ -183,8 +200,8 @@
         <div class="hero-meta">
           <span>✅ <span data-i18n="hero.meta1">Python 3.11+</span></span>
           <span>✅ <span data-i18n="hero.meta2">无需 GPU</span></span>
-          <span>✅ <span data-i18n="hero.meta3">54 项测试</span></span>
-          <span>✅ <span data-i18n="hero.meta4">中英文档</span></span>
+          <span>✅ <span data-i18n="hero.meta3">277 项自动化测试</span></span>
+          <span>✅ <span data-i18n="hero.meta4">中英双语文档</span></span>
         </div>
       </div>
 
@@ -192,21 +209,21 @@
         <picture class="shot shot-main">
           <source srcset="assets/ai_kefu_model.webp" type="image/webp" />
           <img src="assets/ai_kefu_model.png" alt="管理后台 · 模型配置界面"
-               width="2662" height="1654" />
+               width="3024" height="1654" />
         </picture>
         <picture class="shot-float">
-          <source srcset="assets/ai_kefu.webp" type="image/webp" />
-          <img src="assets/ai_kefu.png" alt="嵌入网站后的客服窗口"
-               width="1600" height="1000" loading="lazy" />
+          <source srcset="assets/ai_kefu_yanshi.webp" type="image/webp" />
+          <img src="assets/ai_kefu_yanshi.png" alt="嵌入网站后的客服窗口"
+               width="786" height="1278" loading="lazy" />
         </picture>
       </div>
     </div>
 
     <div class="stats reveal">
       <div class="stat"><div class="stat-n" data-to="15">0</div><div class="stat-l" data-i18n="stat.label1">模型厂商预设</div></div>
-      <div class="stat"><div class="stat-n" data-to="24">0</div><div class="stat-l" data-i18n="stat.label2">API 端点</div></div>
-      <div class="stat"><div class="stat-n" data-to="54">0</div><div class="stat-l" data-i18n="stat.label3">自动化测试</div></div>
-      <div class="stat"><div class="stat-n" data-suffix="KB" data-to="19">0</div><div class="stat-l" data-i18n="stat.label4">前端组件体积</div></div>
+      <div class="stat"><div class="stat-n" data-to="32">0</div><div class="stat-l" data-i18n="stat.label2">API 端点</div></div>
+      <div class="stat"><div class="stat-n" data-to="277">0</div><div class="stat-l" data-i18n="stat.label3">自动化测试</div></div>
+      <div class="stat"><div class="stat-n" data-to="4">0</div><div class="stat-l" data-i18n="stat.label4">界面语言</div></div>
     </div>
   </div>
 </section>
@@ -254,7 +271,7 @@
       <div class="card reveal">
         <div class="card-ico">🪟</div>
         <h3 data-i18n="features.c6.title">组件零依赖</h3>
-        <p data-i18n="features.c6.desc">单文件原生 JS，19KB，免构建免打包。内置 Markdown 渲染和链接识别，支持文件上传。丢到任何页面都能跑。</p>
+        <p data-i18n="features.c6.desc">单文件原生 JS，免构建免打包，不引入任何第三方库。内置 Markdown 渲染和链接识别，支持文件上传和四语言切换。丢到任何页面都能跑。</p>
       </div>
 
       <div class="card reveal">
@@ -274,6 +291,24 @@
         <h3 data-i18n="features.c9.title">MIT 协议</h3>
         <p data-i18n="features.c9.desc">完全开源免费，可商用、可二次开发、可闭源分发。代码里留了大量「为什么是这个值」的注释，方便你改。</p>
       </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🔐</div>
+        <h3 data-i18n="features.c10.title">后台登录鉴权</h3>
+        <p data-i18n="features.c10.desc">管理后台需要登录，首次启动自动建号（<code>admin</code> / <code>123456</code>），有效期 7 天。配置类和文档类接口全部受保护，聊天接口与嵌入组件仍对访客公开。改密码会立即让其他设备下线。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🌐</div>
+        <h3 data-i18n="features.c11.title">四语言 · 离线也判断得对</h3>
+        <p data-i18n="features.c11.desc">简中 / 繁中 / 日语 / 英语，后台、组件、独立聊天页都能切。默认语言<b>按浏览器时区判断，不查 IP</b> —— 纯内网、断网部署一样选得对。切换后 AI 回答也跟着换语言。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">⬆︎</div>
+        <h3 data-i18n="features.c12.title">检测更新，但不擅自改代码</h3>
+        <p data-i18n="features.c12.desc">比对当前版本与 GitHub 最新 Release，有新版时按钮上出现红点，展示更新说明和更新命令 —— <b>只检测，不自动 pull</b>。自动拉取会覆盖你未提交的改动，不适合放在一个按钮后面。</p>
+      </div>
     </div>
   </div>
 </section>
@@ -288,17 +323,58 @@
     </div>
 
     <div class="tabs reveal" id="tabs">
-      <button class="tab active" data-p="p1" data-i18n="preview.tabs.t1">🤖 模型配置</button>
+      <button class="tab active" data-p="p9" data-i18n="preview.tabs.t9">🔐 登录授权</button>
+      <button class="tab" data-p="p10" data-i18n="preview.tabs.t10">📊 系统概览</button>
+      <button class="tab" data-p="p1" data-i18n="preview.tabs.t1">🤖 模型配置</button>
       <button class="tab" data-p="p2" data-i18n="preview.tabs.t2">🔍 RAG 设置</button>
       <button class="tab" data-p="p3" data-i18n="preview.tabs.t3">🧠 向量库</button>
       <button class="tab" data-p="p8" data-i18n="preview.tabs.t8">📄 知识文档</button>
       <button class="tab" data-p="p4" data-i18n="preview.tabs.t4">💬 客服信息</button>
+      <button class="tab" data-p="p11" data-i18n="preview.tabs.t11">👤 用户信息</button>
       <button class="tab" data-p="p5" data-i18n="preview.tabs.t5">🪟 聊天预览</button>
-      <button class="tab" data-p="p6" data-i18n="preview.tabs.t6"><span data-i18n="deploy.btn.embed">🌐 嵌入指南</span></button>
+      <button class="tab" data-p="p6" data-i18n="preview.tabs.t6">🌐 嵌入指南</button>
       <button class="tab" data-p="p7" data-i18n="preview.tabs.t7">✨ 实际效果</button>
     </div>
 
-    <div class="panel active" id="p1">
+    <div class="panel active" id="p9">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h3 data-i18n="preview.p9.title">进后台先登录</h3>
+          <p data-i18n="preview.p9.desc">访问 <code>/admin/</code> 下的任何页面都会先跳到登录页，登录后自动跳回你原本要去的地址。</p>
+          <ul>
+            <li data-i18n="preview.p9.i1">默认账号 <code>admin</code> / <code>123456</code>，<strong>首次启动自动创建</strong></li>
+            <li data-i18n="preview.p9.i2">登录页本身支持<strong>中 / 繁 / 日 / 英</strong>切换</li>
+            <li data-i18n="preview.p9.i3">仍在用默认密码时，后台顶部<strong>常驻提醒横幅</strong></li>
+            <li data-i18n="preview.p9.i4">已做<strong>开放重定向防护</strong>，<code>?next=</code> 只认站内地址</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_login.webp" type="image/webp" />
+          <img src="assets/ai_kefu_login.jpg" alt="管理后台登录页" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p10">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h3 data-i18n="preview.p10.title">一眼看清系统状态</h3>
+          <p data-i18n="preview.p10.desc">当前模型、向量库、文档数全在首屏，还附了一份四步快速开始指引。</p>
+          <ul>
+            <li data-i18n="preview.p10.i1">没配好的地方会<strong>直接给出黄色横幅和跳转</strong></li>
+            <li data-i18n="preview.p10.i2">首次进入点<strong>「🚀 一键初始化」</strong>建表建目录写默认配置</li>
+            <li data-i18n="preview.p10.i3">后端状态每 <strong>15 秒自检</strong>，离线时悬停可看完整错误</li>
+            <li data-i18n="preview.p10.i4">桌面端<strong>侧栏和顶栏固定</strong>，只有内容区滚动</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_gailan.webp" type="image/webp" />
+          <img src="assets/ai_kefu_gailan.png" alt="系统概览界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p1">
       <div class="panel-box">
         <div class="panel-txt">
           <h3 data-i18n="preview.p1.title">选厂商就自动填好</h3>
@@ -312,7 +388,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_model.webp" type="image/webp" />
-          <img src="assets/ai_kefu_model.png" alt="模型配置界面" loading="lazy" />
+          <img src="assets/ai_kefu_model.png" alt="模型配置界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -331,7 +407,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_rag.webp" type="image/webp" />
-          <img src="assets/ai_kefu_rag.png" alt="RAG 设置界面" loading="lazy" />
+          <img src="assets/ai_kefu_rag.png" alt="RAG 设置界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -350,7 +426,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_xl.webp" type="image/webp" />
-          <img src="assets/ai_kefu_xl.png" alt="向量库配置界面" loading="lazy" />
+          <img src="assets/ai_kefu_xl.png" alt="向量库配置界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -369,7 +445,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_doc.webp" type="image/webp" />
-          <img src="assets/ai_kefu_doc.png" alt="知识文档管理界面" loading="lazy" />
+          <img src="assets/ai_kefu_doc.png" alt="知识文档管理界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -388,7 +464,26 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_config.webp" type="image/webp" />
-          <img src="assets/ai_kefu_config.png" alt="客服信息配置界面" loading="lazy" />
+          <img src="assets/ai_kefu_config.png" alt="客服信息配置界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p11">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h3 data-i18n="preview.p11.title">账号资料和密码</h3>
+          <p data-i18n="preview.p11.desc">设计上就是<strong>单账号</strong>，不做多用户管理 —— 两张卡片，改资料和改密码。</p>
+          <ul>
+            <li data-i18n="preview.p11.i1">用户名 / 昵称 / 邮箱，用户名 3~32 字符且不含空格</li>
+            <li data-i18n="preview.p11.i2">改密码<strong>立即让其他所有设备下线</strong>，当前设备不受影响</li>
+            <li data-i18n="preview.p11.i3">改用户名<strong>不会踢任何设备</strong> —— token 认的是数字 id</li>
+            <li data-i18n="preview.p11.i4">忘了密码可以跑 <code>reset_admin_password.py</code> 重置</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_admin.webp" type="image/webp" />
+          <img src="assets/ai_kefu_admin.png" alt="用户信息界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -407,7 +502,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_view.webp" type="image/webp" />
-          <img src="assets/ai_kefu_view.png" alt="聊天预览界面" loading="lazy" />
+          <img src="assets/ai_kefu_view.png" alt="聊天预览界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -426,7 +521,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_jieru.webp" type="image/webp" />
-          <img src="assets/ai_kefu_jieru.png" alt="嵌入指南界面" loading="lazy" />
+          <img src="assets/ai_kefu_jieru.png" alt="嵌入指南界面" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -445,7 +540,7 @@
         </div>
         <picture class="panel-img">
           <source srcset="assets/ai_kefu_yanshi.webp" type="image/webp" />
-          <img src="assets/ai_kefu_yanshi.png" alt="嵌入网站后的实际效果" loading="lazy" />
+          <img src="assets/ai_kefu_yanshi.png" alt="嵌入网站后的实际效果" width="3024" height="1654" loading="lazy" />
         </picture>
       </div>
     </div>
@@ -490,14 +585,15 @@
       <div class="step reveal">
         <div class="step-n">3</div>
         <h3 data-i18n="start.s3.title">网页上配置</h3>
-        <p data-i18n="start.s3.desc">访问 <code>localhost:8000/admin/</code></p>
+        <p data-i18n="start.s3.desc">访问 <code>localhost:8000/admin/</code>，用 <code>admin</code> / <code>123456</code> 登录</p>
         <div class="code">
 <span class="c" data-i18n="start.step3.l1"># 1. 顶部横幅 → 点「一键初始化」</span>
 <span class="c" data-i18n="start.step3.l2"># 2. 模型配置 → 填 Key → 测试连接</span>
 <span class="c" data-i18n="start.step3.l3"># 3. 向量模型 → 复用 Key → 探测维度</span>
 <span class="c" data-i18n="start.step3.l4"># 4. 知识文档 → 拖入文件 → 自动入库</span>
-<span class="c" data-i18n="start.step3.l5"># 5. 聊天预览 → 提问验证</span></div>
-        <div class="note" data-i18n="start.s3.note"><b>不需要</b>编辑 <code>.env</code> 或执行 <code>init_db.py</code>。</div>
+<span class="c" data-i18n="start.step3.l5"># 5. 聊天预览 → 提问验证</span>
+<span class="c" data-i18n="start.step3.l6"># 6. 用户信息 → 改掉默认密码</span></div>
+        <div class="note" data-i18n="start.s3.note"><b>不需要</b>编辑 <code>.env</code> 或执行 <code>init_db.py</code>。默认账号首次启动自动创建。</div>
       </div>
     </div>
 
@@ -591,8 +687,8 @@
         <table class="tbl">
           <tr><th style="width:170px" data-i18n="deploy.pitfalls.tbl.h1">问题</th><th data-i18n="deploy.pitfalls.tbl.h2">说明</th></tr>
           <tr>
-            <td data-i18n="deploy.pitfalls.r1.k"><b>只有 Nginx 该暴露公网</b></td>
-            <td data-i18n="deploy.pitfalls.r1.v">应用绑 <code>127.0.0.1:8000</code>。管理后台<b>没有内置登录</b>，直接对外等于把 API Key 配置页开放给所有人。推荐用 SSH 端口转发访问后台。</td>
+            <td data-i18n="deploy.pitfalls.r1.k"><b>上线第一件事：改默认密码</b></td>
+            <td data-i18n="deploy.pitfalls.r1.v">后台<b>已内置登录</b>，但默认账号是公开的 <code>admin</code> / <code>123456</code>。没改就对外，等于把 API Key 配置页开放给所有人。同时把 <code>APP_SECRET_KEY</code> 换成随机值 —— 它负责签发登录 token。应用只绑 <code>127.0.0.1:8000</code>，公网只让 Nginx 露出来。</td>
           </tr>
           <tr>
             <td data-i18n="deploy.pitfalls.r2.k"><b>SSE 必须关缓冲</b></td>
@@ -623,7 +719,7 @@
 }</div>
 
       <div class="note">
-        <span data-i18n="deploy.securityNote"><b>安全清单</b>：换掉 <code>APP_SECRET_KEY</code> · <code>APP_DEBUG=false</code> · <code>CORS_ORIGINS</code> 限定域名 · 管理后台加访问控制 · 启用 HTTPS · 不用 root 跑 · 给聊天接口限流 · 定期备份 <code>backend/data/</code>（<b>存着你的 API Key</b>，已被 <code>.gitignore</code> 排除）</span>
+        <span data-i18n="deploy.securityNote"><b>安全清单</b>：改掉后台默认密码 <code>admin</code>/<code>123456</code> · 换掉 <code>APP_SECRET_KEY</code>（签发登录 token） · <code>AUTH_ENABLED</code> 保持 <code>true</code> · <code>APP_DEBUG=false</code> · <code>CORS_ORIGINS</code> 限定域名 · 启用 HTTPS · 不用 root 跑 · 给聊天接口限流 · 定期备份 <code>backend/data/</code>（<b>存着你的 API Key</b>，已被 <code>.gitignore</code> 排除）</span>
       </div>
     </div>
 
@@ -633,7 +729,7 @@
       <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md"
          target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.api">📡 API 文档</span></a>
       <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/EMBED_GUIDE.md"
-         target="_blank" rel="noopener noreferrer">🌐 嵌入指南</a>
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.embed">🌐 嵌入指南</span></a>
     </div>
   </div>
 </section>
@@ -690,8 +786,16 @@
       <details class="qa reveal">
         <summary data-i18n="faq.q6.q">管理后台有登录吗？部署后安全吗？</summary>
         <div class="qa-body">
-          <p data-i18n="faq.q6.a1"><b>目前没有内置登录</b> —— 这一点必须说清楚。所以千万不要把后台直接暴露在公网。</p>
-          <p data-i18n="faq.q6.a2">部署文档里给了三种保护方式，最推荐 SSH 端口转发（后台完全不对外开放）。另外 API Key 目前只做了 base64 混淆<b>不是加密</b>，生产环境应该换成 KMS / Vault。</p>
+          <p data-i18n="faq.q6.a1"><b>有内置登录</b>。访问 <code>/admin/</code> 下任何页面都会先跳登录页，默认账号 <code>admin</code> / <code>123456</code> 首次启动自动创建，登录有效期 7 天。配置类和文档类接口全部需要管理员 token；聊天接口和嵌入组件保持公开 —— 否则嵌到别人网站上的组件根本跑不通。</p>
+          <p data-i18n="faq.q6.a2">但<b>默认密码必须改掉</b>，这是上线第一件事，同时把 <code>APP_SECRET_KEY</code> 换成随机值。要再加一层，部署文档里给了 SSH 端口转发 / IP 白名单 / Basic 认证三选一。另外 API Key 目前只做了 base64 混淆<b>不是加密</b>，生产环境应该换成 KMS / Vault。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q9.q">界面支持多语言吗？内网离线能自动选对语言？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q9.a1">支持<b>简体中文 / 繁體中文 / 日本語 / English</b> 四种，管理后台、聊天组件、独立聊天页都能切，选择记在 <code>localStorage</code>，后台和组件共用一个键。</p>
+          <p data-i18n="faq.q9.a2">默认语言<b>先看浏览器时区，再看语言偏好，不查 IP</b> —— 内网里客户端地址是 <code>10.x</code> / <code>192.168.x</code> 本身不带地区信息，离线环境也连不上任何 IP 库，所以纯内网部署一样判断得对。切换语言后 AI 回答也跟着换：知识库仍是中文、检索逻辑一个字没改，只在提示词后面追加一段用目标语言写的作答指令。</p>
         </div>
       </details>
 
@@ -792,6 +896,7 @@
         <h4 data-i18n="foot.community">社区</h4>
         <ul>
           <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
           <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
           <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
           <li><a href="javascript:;" data-open-donate><span data-i18n="foot.link.donate">捐赠支持</span></a></li>

@@ -67,7 +67,7 @@ body {
   overflow-x: hidden;
 }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--brand); text-decoration: none; transition: color .2s; }
 a:hover { color: var(--brand-dark); }
 
@@ -319,7 +319,7 @@ a:hover { color: var(--brand-dark); }
 @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 .panel-box {
-  display: grid; grid-template-columns: 1fr 1.9fr; gap: 34px; align-items: center;
+  display: grid; grid-template-columns: 1fr auto; gap: 34px; align-items: center;
   background: var(--bg); border: 1px solid var(--line);
   border-radius: var(--radius-lg); padding: 34px; box-shadow: var(--shadow);
 }
@@ -328,7 +328,16 @@ a:hover { color: var(--brand-dark); }
 .panel-txt ul { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-soft); }
 .panel-txt li { margin: 7px 0; }
 .panel-txt strong { color: var(--ink); }
-.panel-img { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); }
+/* 截图按比例缩放，高度与左侧文字大致齐平。
+   图片列用 auto：浏览器按 width/height 属性算出的宽高比反推列宽，
+   两侧几乎不留白。max-height 限高 + width:auto 保持比例，不裁剪不拉伸
+   —— 「实际效果」那张的客服窗口在右下角，cover 会把它裁没。 */
+.panel-img {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-soft);
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.panel-img img { max-height: 260px; width: auto; max-width: 100%; }
 
 /* ─── 快速开始（步骤）─────────────────────────────────── */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
