@@ -203,6 +203,11 @@
       'start.tag': '快速开始',
       'start.title': '三步跑起来',
       'start.sub': '全程不需要编辑任何配置文件',
+      'start.video.title': '📺 不想看文字？5 分钟视频演示：安装 → 网页配置 → 接入网站',
+      'start.video.openbili': '在 B 站观看 ↗',
+      'start.video.hint': '点击播放 · 哔哩哔哩在线视频（点击后才加载第三方播放器）',
+      'start.video.alt': '智能客服 5 分钟演示视频封面：管理后台数据总览',
+      'start.video.play': '播放演示视频',
       'start.s1.title': '装依赖',
       'start.s1.desc': '克隆仓库，建虚拟环境，装依赖。',
       'start.s1.note': '启动后会打印管理后台地址，浏览器直接点开即可。',
@@ -319,7 +324,7 @@
       'meta.title.preview': '效果预览 · 11 张后台界面截图 | 智能客服系统',
       'meta.description.preview': '登录鉴权、系统概览、模型配置、RAG 设置、向量库、知识文档、客服信息、聊天预览、嵌入指南、实际效果——逐个界面截图讲解。',
       'meta.title.quickstart': '快速开始 · 三步跑起来，全程不碰配置文件 | 智能客服系统',
-      'meta.description.quickstart': '克隆仓库、装依赖、python run.py 启动，浏览器打开后台点一键初始化即可。支持 --port/--host/--no-reload/--open/--install 参数，附网站嵌入代码与环境要求。',
+      'meta.description.quickstart': '附 5 分钟视频演示。克隆仓库、装依赖、python run.py 启动，浏览器打开后台点一键初始化即可。支持 --port/--host/--no-reload/--open/--install 参数，附网站嵌入代码与环境要求。',
       'meta.title.deploy': '部署文档 · Docker Compose 与 systemd+Nginx 两种方案 | 智能客服系统',
       'meta.description.deploy': 'Docker Compose 与 systemd+Nginx 两套部署方案，SSE 必须关 proxy_buffering、上线先改默认密码、iframe 尺寸三个必知坑，附完整安全清单与 Nginx 配置。',
       'meta.title.faq': '常见问题 · 免费商用、API Key、向量库重建、火山 401、SSE 断流 | 智能客服系统',
@@ -771,6 +776,11 @@
       'start.tag': 'Get Started',
       'start.title': 'Up and running in 3 steps',
       'start.sub': 'No config file editing required at any step',
+      'start.video.title': '📺 Prefer video? A 5-minute walkthrough: install → configure in the browser → embed',
+      'start.video.openbili': 'Watch on Bilibili ↗',
+      'start.video.hint': 'Click to play · Bilibili video (the third-party player loads only after you click)',
+      'start.video.alt': 'Cover frame of the 5-minute intelligent customer service demo video',
+      'start.video.play': 'Play the demo video',
       'start.s1.title': 'Install dependencies',
       'start.s1.desc': 'Clone the repo, create a venv, install requirements.',
       'start.s1.note': 'On startup it prints the admin URL — just open it in a browser.',
@@ -887,7 +897,7 @@
       'meta.title.preview': 'Screenshots · 11 Admin Panel Views | Intelligent Customer Service',
       'meta.description.preview': 'Login, system overview, model config, RAG settings, vector DB, documents, bot profile, chat preview, embed guide, and the live widget — every screen explained with a screenshot.',
       'meta.title.quickstart': 'Quick Start · Up and Running in 3 Steps, No Config Files | Intelligent Customer Service',
-      'meta.description.quickstart': 'Clone, install dependencies, run python run.py, open the admin panel and click one-click init. Supports --port/--host/--no-reload/--open/--install flags, with website embed code and system requirements.',
+      'meta.description.quickstart': 'Includes a 5-minute video walkthrough. Clone, install dependencies, run python run.py, open the admin panel and click one-click init. Supports --port/--host/--no-reload/--open/--install flags, with website embed code and requirements.',
       'meta.title.deploy': 'Deployment · Docker Compose and systemd+Nginx Guides | Intelligent Customer Service',
       'meta.description.deploy': 'Two deployment options: Docker Compose or systemd+Nginx. Three must-know pitfalls: SSE needs proxy_buffering off, change the default password first, iframe sizing. Includes a full security checklist and Nginx config.',
       'meta.title.faq': 'FAQ · Commercial Use, API Keys, Vector Rebuild, Volcengine 401, SSE | Intelligent Customer Service',
@@ -1206,6 +1216,18 @@
       // 带 HTML 的用 innerHTML，纯文本的也安全（翻译内容是我们自己写的）
       el.innerHTML = text;
     });
+
+    // data-i18n-<属性>：翻译到 HTML 属性（alt / aria-label / title / placeholder…），
+    // 值必须是纯文本，不能带 HTML
+    document.querySelectorAll('[data-i18n-alt],[data-i18n-aria-label],[data-i18n-title],[data-i18n-placeholder]')
+      .forEach((el) => {
+        ['alt', 'aria-label', 'title', 'placeholder'].forEach((attr) => {
+          const key = el.getAttribute('data-i18n-' + attr);
+          if (!key) return;
+          const text = dict[key];
+          if (text != null) el.setAttribute(attr, String(text));
+        });
+      });
 
     // lang 按钮显示「中 / EN」
     const langBtn = document.getElementById('langBtn');

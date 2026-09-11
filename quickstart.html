@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>快速开始 · 三步跑起来，全程不碰配置文件 | 智能客服系统</title>
 <meta name="description" content="克隆仓库、装依赖、python run.py 启动，浏览器打开后台点一键初始化即可。支持 --port/--host/--no-reload/--open/--install 参数，附网站嵌入代码与环境要求。" />
-<meta name="keywords" content="快速开始,安装教程,python run.py,智能客服搭建,一键初始化,嵌入代码,环境要求" />
+<meta name="keywords" content="快速开始,安装教程,python run.py,智能客服搭建,一键初始化,嵌入代码,环境要求,演示视频,bilibili,B站教程" />
 <meta name="author" content="vfaner" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="theme-color" content="#4f46e5" />
@@ -96,6 +96,27 @@
       <span class="sec-tag" data-i18n="start.tag">快速开始</span>
       <h1 data-i18n="start.title">三步跑起来</h1>
       <p data-i18n="start.sub">全程不需要编辑任何配置文件</p>
+    </div>
+
+    <!-- 演示视频：海报是本地图片，点击播放后才向 B 站请求播放器（门面模式），
+         页面本身不加载任何第三方资源 -->
+    <div class="video-card reveal"
+         data-bili="https://player.bilibili.com/player.html?isOutside=true&amp;bvid=BV1zRYM6VEDJ&amp;autoplay=1&amp;high_quality=1&amp;danmaku=0">
+      <div class="video-meta">
+        <b data-i18n="start.video.title">📺 不想看文字？5 分钟视频演示：安装 → 网页配置 → 接入网站</b>
+        <a class="bili-tag" href="https://www.bilibili.com/video/BV1zRYM6VEDJ"
+           target="_blank" rel="noopener noreferrer" data-i18n="start.video.openbili">在 B 站观看 ↗</a>
+      </div>
+      <div class="video-frame">
+        <picture>
+          <source srcset="assets/ai_kefu_yanshi.webp" type="image/webp" />
+          <img src="assets/ai_kefu_yanshi.png" alt="" loading="lazy"
+               data-i18n-alt="start.video.alt" title="" />
+        </picture>
+        <button class="video-play" type="button"
+                aria-label="播放演示视频" data-i18n-aria-label="start.video.play">▶</button>
+        <div class="video-hint" data-i18n="start.video.hint">点击播放 · 哔哩哔哩在线视频（点击后才加载第三方播放器）</div>
+      </div>
     </div>
 
     <div class="steps">

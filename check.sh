@@ -445,7 +445,8 @@ else:
     if only_e: print('  \033[31m✗\033[0m 仅 en 有的键：%s' % ', '.join(sorted(only_e))); bad = 1
 used = set()
 for p in pages:
-    for k in re.findall(r'data-i18n="([^"]+)"', io.open(p, encoding='utf-8').read()):
+    # 同时覆盖 data-i18n="k" 与 data-i18n-alt/aria-label/title/placeholder="k"
+    for k in re.findall(r'data-i18n(?:-[a-z-]+)?="([^"]+)"', io.open(p, encoding='utf-8').read()):
         used.add(k)
 missing = sorted(k for k in used if k not in zk)
 if missing:

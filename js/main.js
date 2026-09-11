@@ -143,6 +143,26 @@
     });
   }
 
+  /* ─── B 站演示视频（quickstart.html）：点击才注入播放器 ─────
+     门面模式：页面加载时只显示本地截图，不点播放就不向
+     player.bilibili.com 发任何请求，保持站点零第三方资源。 */
+  const biliCard = document.querySelector('[data-bili]');
+  if (biliCard) {
+    const biliFrame = biliCard.querySelector('.video-frame');
+    biliFrame.addEventListener('click', () => {
+      if (biliFrame.querySelector('iframe')) return;
+      const ifr = document.createElement('iframe');
+      ifr.src = biliCard.getAttribute('data-bili');
+      ifr.setAttribute('allowfullscreen', '');
+      ifr.setAttribute('allow', 'fullscreen; autoplay; picture-in-picture');
+      const titleEl = biliCard.querySelector('.video-meta b');
+      if (titleEl) ifr.title = titleEl.textContent.trim();
+      biliFrame.innerHTML = '';
+      biliFrame.appendChild(ifr);
+      ifr.focus();
+    });
+  }
+
   /* ─── 代码块复制 ────────────────────────────────────────
      克隆节点取文本，剔除按钮自身的「复制」字样，保留换行。*/
   function updateCopyButtons() {
