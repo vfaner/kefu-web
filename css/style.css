@@ -342,21 +342,39 @@ a:hover { color: var(--brand-dark); }
 
 /* ─── 快速开始（演示视频：点击才向 B 站发请求的门面模式）────── */
 .video-card {
-  max-width: 860px; margin: 0 auto 34px;
+  max-width: 920px; margin: 0 auto;
   border: 1px solid var(--line); border-radius: var(--radius);
   overflow: hidden; background: var(--bg);
   box-shadow: var(--shadow);
+  transition: box-shadow .25s, transform .25s;
 }
+.video-card:hover { box-shadow: var(--shadow-lg); }
 .video-meta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 13px 18px; border-bottom: 1px solid var(--line);
-  font-size: 13.5px; color: var(--ink-mute); flex-wrap: wrap;
+  padding: 12px 18px; border-bottom: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-mute); flex-wrap: wrap;
 }
-.video-meta b { color: var(--ink); font-size: 14.5px; }
+.video-meta .video-src { font-weight: 600; }
 .video-meta .bili-tag {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: 12px; font-weight: 700; color: #fb7299;
   border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px;
+  transition: background .15s, color .15s;
+}
+.video-meta .bili-tag:hover { background: #fb7299; color: #fff; }
+/* 小节标题里的「在 B 站观看」 */
+.sec-head .bili-link {
+  display: inline-block; margin-left: 8px;
+  font-weight: 700; color: #fb7299; white-space: nowrap;
+}
+.sec-head .bili-link:hover { text-decoration: underline; }
+/* 视频与下方「嵌入/环境要求」两栏之间的留白 */
+.doc-grid--aftervideo { margin-top: 52px; position: relative; }
+.doc-grid--aftervideo::before {
+  content: ''; position: absolute; top: -27px; left: 50%;
+  width: 56px; height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-light));
+  transform: translateX(-50%); opacity: .55;
 }
 .video-frame { position: relative; aspect-ratio: 16 / 9; background: #0d1424; }
 .video-frame img {
@@ -381,6 +399,11 @@ a:hover { color: var(--brand-dark); }
   pointer-events: none;
 }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 768px) {
+  .video-meta { padding: 10px 14px; font-size: 12.5px; }
+  .sec-head .bili-link { margin-left: 0; margin-top: 2px; }
+  .doc-grid--aftervideo { margin-top: 40px; }
+}
 
 /* ─── 快速开始（步骤）─────────────────────────────────── */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }

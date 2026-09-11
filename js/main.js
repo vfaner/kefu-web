@@ -155,7 +155,7 @@
       ifr.src = biliCard.getAttribute('data-bili');
       ifr.setAttribute('allowfullscreen', '');
       ifr.setAttribute('allow', 'fullscreen; autoplay; picture-in-picture');
-      const titleEl = biliCard.querySelector('.video-meta b');
+      const titleEl = biliCard.parentElement.querySelector('.sec-head h2');
       if (titleEl) ifr.title = titleEl.textContent.trim();
       biliFrame.innerHTML = '';
       biliFrame.appendChild(ifr);
