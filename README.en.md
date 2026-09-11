@@ -159,10 +159,34 @@ Works great with BT-Panel's **Git auto-deploy** plugin for push-to-update.
 
 ## 🧑‍💼 Maintaining sponsors and friend links
 
-A static site has no database — the workflow is "generate locally → replace file → deploy":
+A static site has no database. The admin supports two workflows — **direct cloud
+save is recommended**:
 
-1. Open `admin/index.html` (protect it with Nginx basic auth in production,
+### Option 1: Direct cloud save (one click from the browser)
+
+The admin calls the **GitHub Contents API** straight from your browser and commits
+`js/sponsors.js` / `js/friends.js` back to the repo — no download/replace dance:
+
+1. Open `admin/index.html` (protected by Nginx basic auth in production,
    see `admin/nginx-auth.example.conf`).
+2. First time only: follow the collapsed instructions in the "☁️ Save to GitHub"
+   card to create a **fine-grained PAT** (single repo `kefu-web`, Contents
+   read/write), paste it and save. The token lives only in this browser's
+   localStorage (origin-scoped), never in the repo or on the site server.
+3. Edit the tables, click "☁️ Save to GitHub" in each section. The file is
+   committed and GitHub Actions redeploys Pages (~1 minute).
+4. **kefu.qqmu.com sync**: the server still pulls the repo. Use the BT-Panel Git
+   auto-deploy webhook, or a cron pull (up to 3 minutes lag):
+
+   ```cron
+   */3 * * * * /usr/bin/git -C /www/wwwroot/kefu pull -q origin main
+   ```
+
+On a shared computer click "Clear" when done; if the token leaks, revoke it on GitHub.
+
+### Option 2: Download/copy and replace manually (offline fallback)
+
+1. Open `admin/index.html`.
 2. Edit the sponsor / friend-link tables; the full `js/sponsors.js` /
    `js/friends.js` content is generated live.
 3. Download (or copy), replace the file in the project, deploy.

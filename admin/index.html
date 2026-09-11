@@ -17,7 +17,9 @@
      注意：这是纯前端检查，curl / 禁用 JS / 直接读仓库源码都能绕过，
      它不是安全边界 —— GitHub Pages 的真正防线是 deploy.yml 发布前
      直接删掉 admin/；正式域名的真正防线是 Nginx auth_basic。
-     本页本来就不含秘密、也没有写入能力，这层只是「不把入口露在别的域名上」。
+     云端直存用的令牌只存在站长浏览器里（且 localStorage 按源隔离，
+     别的域名读不到 kefu.qqmu.com 存的令牌）；本层在非白名单域名下
+     让所有脚本不初始化，进一步避免令牌在陌生源被使用。
      file:// 双击打开时 hostname 为空，放行，方便本地直接维护。 -->
 <script>
 (function () {
@@ -148,6 +150,52 @@ textarea.out {
   border-radius: var(--radius); resize: vertical;
 }
 .foot-note { margin: 26px 0 60px; }
+
+/* ─── 云端直存（GitHub Contents API）──────────────────────
+   后台直接把 js/sponsors.js、js/friends.js 提交回仓库，
+   无需下载覆盖；提交后 Actions 自动部署 Pages。 */
+.gh-box {
+  margin: 26px 0 0;
+  border: 1px solid var(--brand); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--brand) 6%, var(--bg));
+  padding: 18px 20px;
+}
+.gh-box-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gh-box-h h2 { margin: 0; font-size: 17px; }
+.gh-tag {
+  font-size: 12px; font-weight: 700; color: var(--brand);
+  border: 1px solid var(--brand); border-radius: 999px; padding: 2px 10px;
+}
+.gh-desc { margin: 10px 0 14px; font-size: 13.5px; line-height: 1.8; color: var(--ink-mute); }
+.gh-form {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 14px; align-items: end;
+}
+.gh-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-mute); font-weight: 600; }
+.gh-form label.col-token { grid-column: 1 / -1; }
+.gh-form input[type="password"], .gh-form input[type="text"] {
+  padding: 8px 11px; font-size: 13.5px; font-family: var(--mono);
+  color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px;
+}
+.gh-form input:focus { outline: none; border-color: var(--brand); }
+.gh-check { flex-direction: row !important; align-items: center; font-weight: 500 !important; }
+.gh-check input { width: 16px; height: 16px; accent-color: var(--brand); }
+.gh-cfg-btns { display: flex; gap: 8px; }
+.gh-status { min-height: 20px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.gh-status.ok { color: var(--ok); }
+.gh-status.bad { color: var(--bad); }
+.gh-howto { margin-top: 12px; font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
+.gh-howto summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.gh-howto ol { margin: 10px 0 6px; padding-left: 22px; }
+.gh-howto code { font-family: var(--mono); font-size: 12px; background: var(--bg-soft); padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); }
+.gh-warn-tip { margin: 8px 0 0; color: var(--warn); }
+.gh-result { display: none; margin: 10px 2px 0; font-size: 13.5px; line-height: 1.8; }
+.gh-result.show { display: block; }
+.gh-result.ok { color: var(--ok); }
+.gh-result.bad { color: var(--bad); }
+.gh-result a { color: inherit; font-weight: 700; text-decoration: underline; word-break: break-all; }
+button[disabled] { opacity: .55; cursor: not-allowed; }
 .admin-sep {
   border: 0; border-top: 1px solid var(--line);
   margin: 52px 0 0;
@@ -199,9 +247,62 @@ html[data-admin-locked] #lockMsg {
     <h1>赞助名单管理</h1>
     <p>
       在这里增删改，下面会实时生成 <code>js/sponsors.js</code> 的完整内容 ——
-      点「下载」拿到文件，替换服务器上的同名文件即生效（纯静态站没有数据库，这一步就是「保存」）。
+      编辑完点「☁️ 保存到 GitHub」即可直接提交回仓库并自动部署，无需下载覆盖
+      （下载/复制按钮保留为离线兜底）。
       完整邮箱只存在于你自己的浏览器里，离开焦点时会自动脱敏，写进文件的永远是打码后的值。
     </p>
+  </div>
+
+  <!-- ─── 云端直存配置（赞助/友链共用）──────────────────────────
+       令牌只存在站长自己浏览器 localStorage：仓库里没有、服务器上也没有。
+       提交走 GitHub Contents API（浏览器 → api.github.com），不经过任何第三方。 -->
+  <div class="gh-box" id="ghBox">
+    <div class="gh-box-h">
+      <h2>☁️ 云端直存到 GitHub</h2>
+      <span class="gh-tag">免下载覆盖 · 提交后自动部署</span>
+    </div>
+    <p class="gh-desc">
+      填一次令牌，之后编辑完直接点对应区块的「保存到 GitHub」，文件会以你的身份提交回仓库，
+      Actions 随即自动部署 GitHub Pages（约 1 分钟生效）；自己的服务器 kefu.qqmu.com
+      走 git pull 同步（推荐宝塔 Git 自动部署，或服务器定时拉取）。
+      令牌只保存在<b>你当前这台电脑的浏览器</b>里，不写入仓库、不发送给任何第三方。
+    </p>
+    <div class="gh-form">
+      <label class="col-token">GitHub 令牌（Fine-grained Personal Access Token）
+        <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…" />
+      </label>
+      <label>仓库所有者
+        <input id="ghOwner" type="text" autocomplete="off" placeholder="vfaner" />
+      </label>
+      <label>仓库名
+        <input id="ghRepo" type="text" autocomplete="off" placeholder="kefu-web" />
+      </label>
+      <label>分支
+        <input id="ghBranch" type="text" autocomplete="off" placeholder="main" />
+      </label>
+      <label class="gh-check"><input type="checkbox" id="ghRemember" /> 在本浏览器记住令牌</label>
+      <div class="gh-cfg-btns">
+        <button class="btn btn-primary btn-sm" id="ghCfgSave" type="button">保存配置</button>
+        <button class="btn btn-ghost btn-sm" id="ghCfgClear" type="button">清除</button>
+      </div>
+    </div>
+    <div class="gh-status" id="ghCfgStatus"></div>
+    <details class="gh-howto">
+      <summary>令牌怎么申请？（一次性，约 1 分钟）</summary>
+      <ol>
+        <li>GitHub 右上头像 → <b>Settings</b> → 最底部 <b>Developer settings</b> →
+            <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>；</li>
+        <li><b>Repository access</b> 选 <b>Only select repositories</b>，只勾选 <code>kefu-web</code> 这一个仓库；</li>
+        <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> 改成
+            <b>Read and write</b>，其余权限一律保持默认（不需要）；</li>
+        <li>过期时间建议选 90 天，到期回这里重新生成、粘贴即可；</li>
+        <li>生成后复制令牌（只显示一次），粘进上面输入框，点「保存配置」。之后两个区块都能直接保存。</li>
+      </ol>
+      <p class="gh-warn-tip">
+        ⚠ 令牌等于这个仓库的写入权限：不要在公共电脑上勾选「记住」，用完点「清除」；
+        怀疑泄露时，回 GitHub 令牌页点 <b>Revoke</b> 立即作废。
+      </p>
+    </details>
   </div>
 
   <div class="admin-stats">
@@ -235,15 +336,20 @@ html[data-admin-locked] #lockMsg {
   <div class="out-head">
     <h2>生成的 js/sponsors.js</h2>
     <div class="btns">
-      <button class="btn btn-primary btn-sm" id="copyBtn" type="button">复制全部内容</button>
+      <button class="btn btn-primary btn-sm" id="ghSaveSp" type="button"
+              title="把当前内容直接提交到 GitHub 仓库，Actions 随后自动部署">☁️ 保存到 GitHub</button>
+      <button class="btn btn-ghost btn-sm" id="copyBtn" type="button">复制全部内容</button>
       <button class="btn btn-ghost btn-sm" id="dlBtn" type="button">下载 sponsors.js</button>
     </div>
   </div>
   <textarea class="out" id="out" readonly spellcheck="false"></textarea>
+  <div class="gh-result" id="spGhResult"></div>
 
   <div class="tip foot-note">
-    <b>上线步骤：</b>下载（或复制）生成内容 → 替换项目里的 <code>js/sponsors.js</code> →
-    部署上线。替换前可以跑一遍 <code>./check.sh</code>，自检会拦未脱敏的邮箱。
+    <b>上线方式：</b>首选直接点「☁️ 保存到 GitHub」一键提交，Actions 自动部署到
+    GitHub Pages，kefu.qqmu.com 由服务器 git pull 同步；
+    没网或不想配令牌时，仍可下载（或复制）生成内容，手动替换 <code>js/sponsors.js</code> 后部署。
+    替换前可以跑一遍 <code>./check.sh</code>，自检会拦未脱敏的邮箱。
     名单顺序不用管，赞助页会自动按日期倒序显示。
   </div>
 
@@ -289,14 +395,18 @@ html[data-admin-locked] #lockMsg {
   <div class="out-head">
     <h2>生成的 js/friends.js</h2>
     <div class="btns">
-      <button class="btn btn-primary btn-sm" id="fCopyBtn" type="button">复制全部内容</button>
+      <button class="btn btn-primary btn-sm" id="ghSaveFr" type="button"
+              title="把当前内容直接提交到 GitHub 仓库，Actions 随后自动部署">☁️ 保存到 GitHub</button>
+      <button class="btn btn-ghost btn-sm" id="fCopyBtn" type="button">复制全部内容</button>
       <button class="btn btn-ghost btn-sm" id="fDlBtn" type="button">下载 friends.js</button>
     </div>
   </div>
   <textarea class="out" id="fOut" readonly spellcheck="false" style="min-height:200px"></textarea>
+  <div class="gh-result" id="frGhResult"></div>
 
   <div class="tip foot-note">
-    <b>上线步骤：</b>下载后替换 <code>js/friends.js</code> → 部署上线。
+    <b>上线方式：</b>首选点「☁️ 保存到 GitHub」一键提交并自动部署；
+    没网或不想配令牌时，再下载替换 <code>js/friends.js</code> 手动部署。
     链接只允许 http/https，<code>javascript:</code> 之类的协议写进去也不会被渲染。
     顺序就是数组顺序，首页不会自动重排。
   </div>
@@ -305,6 +415,166 @@ html[data-admin-locked] #lockMsg {
 <!-- 读的是和线上同一份数据文件；file:// 双击打开本页也能读到（普通 script 不受同源限制） -->
 <script src="../js/sponsors.js"></script>
 <script src="../js/friends.js"></script>
+
+<!-- ─── 云端直存：GitHub Contents API ───────────────────────────
+     浏览器直接调用 api.github.com 提交文件（PUT /repos/.../contents/...），
+     令牌只放在本页输入框 / 本机 localStorage，仓库与本站服务器都拿不到。
+     对两个编辑器暴露 window.githubSave(path, content, commitMessage)，
+     返回 Promise；resolve({commit, owner, repo})，reject 的 Error.message 已是中文可读提示。 -->
+<script>
+(function () {
+  'use strict';
+  if (document.documentElement.getAttribute('data-admin-locked') === '1') return;
+
+  var LS = {
+    token: 'ics-gh-token', owner: 'ics-gh-owner', repo: 'ics-gh-repo',
+    branch: 'ics-gh-branch', remember: 'ics-gh-remember'
+  };
+  var els = {};
+
+  function init() {
+    els = {
+      token: $('#ghToken'), owner: $('#ghOwner'), repo: $('#ghRepo'),
+      branch: $('#ghBranch'), remember: $('#ghRemember'),
+      cfgSave: $('#ghCfgSave'), cfgClear: $('#ghCfgClear'), cfgStatus: $('#ghCfgStatus')
+    };
+    if (!els.token) return;
+
+    els.owner.value = localStorage.getItem(LS.owner) || 'vfaner';
+    els.repo.value  = localStorage.getItem(LS.repo)  || 'kefu-web';
+    els.branch.value= localStorage.getItem(LS.branch)|| 'main';
+    var remember = localStorage.getItem(LS.remember) !== '0';   // 默认记住
+    els.remember.checked = remember;
+    if (remember) els.token.value = localStorage.getItem(LS.token) || '';
+
+    els.cfgSave.addEventListener('click', saveCfg);
+    els.cfgClear.addEventListener('click', clearCfg);
+  }
+
+  function $(s) { return document.querySelector(s); }
+
+  function cfgStatus(msg, kind) {
+    els.cfgStatus.textContent = msg || '';
+    els.cfgStatus.className = 'gh-status' + (kind ? ' ' + kind : '');
+  }
+
+  function saveCfg() {
+    localStorage.setItem(LS.owner, els.owner.value.trim() || 'vfaner');
+    localStorage.setItem(LS.repo, els.repo.value.trim() || 'kefu-web');
+    localStorage.setItem(LS.branch, els.branch.value.trim() || 'main');
+    if (els.remember.checked) {
+      localStorage.setItem(LS.remember, '1');
+      localStorage.setItem(LS.token, els.token.value.trim());
+    } else {
+      // 不记住：本次打开页面仍可用输入框里的值，但不落盘
+      localStorage.setItem(LS.remember, '0');
+      localStorage.removeItem(LS.token);
+    }
+    cfgStatus(els.token.value.trim()
+      ? '✓ 配置已保存在本浏览器（仅这台设备可见）'
+      : '✓ 仓库配置已保存；别忘了在上方粘贴令牌', 'ok');
+  }
+
+  function clearCfg() {
+    Object.keys(LS).forEach(function (k) { localStorage.removeItem(LS[k]); });
+    els.token.value = '';
+    cfgStatus('已清除本浏览器保存的令牌与配置', 'ok');
+  }
+
+  /* UTF-8 安全的 base64（内容含中文注释，不能直接 btoa） */
+  function b64Utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function ghFetch(url, opts, token) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    }, opts.headers || {});
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = {};
+        try { j = txt ? JSON.parse(txt) : {}; } catch (_) {}
+        if (r.ok) return j;
+        var e = new Error(j.message || ('HTTP ' + r.status));
+        e.status = r.status;
+        throw e;
+      });
+    });
+  }
+
+  window.githubSave = function (path, content, commitMessage) {
+    var token = els.token && els.token.value.trim();
+    if (!token) {
+      var noToken = new Error('还没填写 GitHub 令牌：请在上方「云端直存」卡片粘贴令牌并点「保存配置」（只需一次）。');
+      noToken.code = 'NO_TOKEN';
+      return Promise.reject(noToken);
+    }
+    var owner = (els.owner.value.trim() || 'vfaner');
+    var repo  = (els.repo.value.trim()  || 'kefu-web');
+    var branch= els.branch.value.trim() || 'main';
+    var filePart = path.split('/').map(encodeURIComponent).join('/');
+    var base = 'https://api.github.com/repos/' +
+      encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/contents/' + filePart;
+
+    function friendly(e) {
+      if (e.status === 401)
+        e.message = '令牌无效或已过期（401）：请重新粘贴，或回 GitHub 检查令牌是否被 Revoke。';
+      else if (e.status === 403)
+        e.message = 'GitHub 拒绝访问（403）：' + e.message +
+          '（常见原因：令牌 Contents 权限不是 Read and write、触发限流、或启用了 SSO 需授权）';
+      else if (e.status === 404)
+        e.message = '找不到目标（404）：检查仓库所有者/名称是否正确，且 fine-grained 令牌的 ' +
+          'Only select repositories 里勾的正是这个仓库。';
+      else if (e.status === 422 && /same|identical|no change|already/i.test(e.message))
+        e.message = '内容与仓库中的现有版本完全一致，没有需要提交的变化。';
+      else if (e.status)
+        e.message = 'HTTP ' + e.status + '：' + e.message;
+      else
+        e.message = '网络请求失败：' + e.message +
+          '（file:// 双击打开时个别浏览器会拦截跨域请求，改用 https://kefu.qqmu.com/admin/ 操作即可）';
+      return e;
+    }
+
+    // 1) 取现有文件的 blob sha（更新必须带；404 = 文件不存在，走新建）
+    function getSha() {
+      return ghFetch(base + '?ref=' + encodeURIComponent(branch), null, token)
+        .then(function (j) { return j.sha || null; })
+        .catch(function (e) { if (e.status === 404) return null; throw e; });
+    }
+
+    function put(sha) {
+      var payload = { message: commitMessage, content: b64Utf8(content), branch: branch };
+      if (sha) payload.sha = sha;
+      return ghFetch(base, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, token);
+    }
+
+    // 2) 提交；409（期间有人先提交了）→ 重新取 sha 自动重试一次
+    return getSha().then(function (sha) {
+      return put(sha).catch(function (e) {
+        if (e.status === 409) return getSha().then(put);
+        throw e;
+      });
+    }).then(function (j) {
+      return { commit: j.commit, owner: owner, repo: repo };
+    }).catch(function (e) { throw friendly(e); });
+  };
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
 <script>
 (function () {
   'use strict';
@@ -405,7 +675,7 @@ html[data-admin-locked] #lockMsg {
 
     outEl.value =
       '/* 赞助名单数据 —— 由 admin 后台管理页生成于 ' + stamp + '\n' +
-      ' * 纯静态数据，donate.html 直接读取本文件渲染；请替换服务器同名文件后生效。\n' +
+      ' * 纯静态数据，donate.html 直接读取本文件渲染；后台可直存 GitHub 自动部署，或手动替换同名文件。\n' +
       ' * 邮箱必须是脱敏形式（z***@qq.com），完整邮箱不要写进这个文件——它是公开可下载的。\n' +
       ' * site 只接受 http(s)，渲染为 rel="sponsored nofollow noopener" 的外链。\n' +
       ' * 排序不用管，赞助页会自动按 date 倒序。 */\n' +
@@ -461,6 +731,38 @@ html[data-admin-locked] #lockMsg {
     a.download = 'sponsors.js';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
+  var ghBtn = $('#ghSaveSp'), ghRes = $('#spGhResult');
+  function showGhRes(html, kind) {
+    ghRes.innerHTML = html;
+    ghRes.className = 'gh-result show ' + kind;
+  }
+  ghBtn.addEventListener('click', function () {
+    generate();  // 提交前确保输出区是最新内容（顺带再兜一遍邮箱脱敏）
+    var btn = this, label = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ 提交中…';
+    showGhRes('⏳ 正在提交到 GitHub…', '');
+    window.githubSave('js/sponsors.js', outEl.value, 'chore: 更新赞助名单（官网后台提交）')
+      .then(function (r) {
+        var c = r.commit || {};
+        var shortSha = c.sha ? c.sha.slice(0, 7) : '';
+        showGhRes(
+          '✓ 已提交到仓库' + (shortSha ? '（<code>' + shortSha + '</code>）' : '') + '：' +
+          (c.html_url ? '<a href="' + c.html_url + '" target="_blank" rel="noopener">查看本次提交</a> · ' : '') +
+          '<a href="https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
+          '/actions" target="_blank" rel="noopener">查看部署进度</a><br>' +
+          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 等服务器执行 git pull 后同步。', 'ok');
+      })
+      .catch(function (e) {
+        if (e.code === 'NO_TOKEN') {
+          var t = document.querySelector('#ghToken');
+          if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+        }
+        showGhRes('✗ ' + e.message, 'bad');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
   });
 
   /* ─── 初始化 ─── */
@@ -602,6 +904,38 @@ html[data-admin-locked] #lockMsg {
     a.download = 'friends.js';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
+  var ghBtn = $('#ghSaveFr'), ghRes = $('#frGhResult');
+  function showGhRes(html, kind) {
+    ghRes.innerHTML = html;
+    ghRes.className = 'gh-result show ' + kind;
+  }
+  ghBtn.addEventListener('click', function () {
+    generate();
+    var btn = this, label = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ 提交中…';
+    showGhRes('⏳ 正在提交到 GitHub…', '');
+    window.githubSave('js/friends.js', outEl.value, 'chore: 更新友情链接（官网后台提交）')
+      .then(function (r) {
+        var c = r.commit || {};
+        var shortSha = c.sha ? c.sha.slice(0, 7) : '';
+        showGhRes(
+          '✓ 已提交到仓库' + (shortSha ? '（<code>' + shortSha + '</code>）' : '') + '：' +
+          (c.html_url ? '<a href="' + c.html_url + '" target="_blank" rel="noopener">查看本次提交</a> · ' : '') +
+          '<a href="https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
+          '/actions" target="_blank" rel="noopener">查看部署进度</a><br>' +
+          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 等服务器执行 git pull 后同步。', 'ok');
+      })
+      .catch(function (e) {
+        if (e.code === 'NO_TOKEN') {
+          var t = document.querySelector('#ghToken');
+          if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+        }
+        showGhRes('✗ ' + e.message, 'bad');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
   });
 
   if (!data.length) {

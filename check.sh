@@ -314,6 +314,31 @@ if [ -f admin/index.html ]; then
     || fail "admin/index.html 缺少域名锁 data-admin-locked"
   grep -q "kefu.qqmu.com" admin/index.html \
     && pass "域名锁白名单含 kefu.qqmu.com" || fail "域名锁白名单缺少正式域名"
+  # 云端直存：浏览器走 GitHub Contents API 把数据文件提交回仓库
+  grep -q 'api.github.com/repos/' admin/index.html \
+    && pass "云端直存走 GitHub Contents API" || fail "后台缺少 GitHub API 直存逻辑"
+  if grep -q 'id="ghSaveSp"' admin/index.html && grep -q 'id="ghSaveFr"' admin/index.html; then
+    pass "赞助/友链各有「保存到 GitHub」按钮"
+  else
+    fail "缺少「保存到 GitHub」按钮（ghSaveSp/ghSaveFr）"
+  fi
+  grep -q 'window.githubSave' admin/index.html \
+    && pass "直存逻辑挂在 window.githubSave" || fail "缺少 window.githubSave 定义"
+  if grep -qE 'github_pat_[A-Za-z0-9_]{20,}' admin/index.html; then
+    fail "admin/index.html 疑似硬编码了真实 GitHub 令牌（令牌只能存在站长浏览器里）"
+  else
+    pass "未发现硬编码 GitHub 令牌"
+  fi
+  # 后台所有内联 <script>（无 src 的）拼起来做语法检查
+  adm_js="$(mktemp -t ics-admin-inline.XXXXXX.js)"
+  awk '/<script>/{f=1;next} /<\/script>/{f=0} f' admin/index.html > "$adm_js"
+  # stdin 方式按 CommonJS 解析（mktemp 文件名没有 .js 后缀，node 会拒绝）
+  if node --check < "$adm_js" 2>"$adm_js.err"; then
+    pass "admin 内联脚本语法检查通过"
+  else
+    fail "admin 内联脚本语法错误：$(head -3 "$adm_js.err" | tr '\n' ' ')"
+  fi
+  rm -f "$adm_js" "$adm_js.err"
   # GitHub Pages 发布前必须剔除 admin（Pages 不支持 auth_basic）
   if [ -f .github/workflows/deploy.yml ]; then
     grep -qE 'rm -rf admin' .github/workflows/deploy.yml \

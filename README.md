@@ -142,10 +142,32 @@ npx serve -l 5173
 
 ## 🧑‍💼 赞助名单 / 友情链接维护
 
-纯静态站没有数据库，维护流程是「本地生成 → 替换文件 → 上线」：
+纯静态站没有数据库。后台支持两种维护方式，**首选云端直存**：
 
-1. 浏览器打开 `admin/index.html`（线上建议先加 Nginx 密码保护，见
+### 方式一：云端直存（推荐，浏览器里一键提交）
+
+后台通过浏览器直接调用 **GitHub Contents API** 把 `js/sponsors.js` /
+`js/friends.js` 提交回仓库，无需下载覆盖：
+
+1. 浏览器打开 `admin/index.html`（线上有 Nginx 密码保护，见
    `admin/nginx-auth.example.conf`）
+2. 第一次使用：在「☁️ 云端直存」卡片按折叠说明申请一个 **fine-grained PAT**
+   （只授权 `kefu-web` 单仓库、Contents 读写），粘贴保存；令牌只存在本机浏览器
+3. 在表格里增删改，点对应区块的「☁️ 保存到 GitHub」→ 文件以提交形式回到仓库，
+   GitHub Actions 自动部署 Pages（约 1 分钟）
+4. **kefu.qqmu.com 同步**：服务器需要拉一次代码。推荐宝塔 Git 自动部署
+   （push 触发 pull），或加一条定时任务，最多 3 分钟延迟：
+
+   ```cron
+   */3 * * * * /usr/bin/git -C /www/wwwroot/kefu pull -q origin main
+   ```
+
+令牌安全：只保存在站长自己浏览器的 localStorage（按域名隔离），不写入仓库、
+不上传本站服务器；在公共电脑用完点「清除」，怀疑泄露去 GitHub Revoke 即可。
+
+### 方式二：下载/复制后手动替换（离线兜底）
+
+1. 浏览器打开 `admin/index.html`
 2. 在表格里增删改赞助者或友链，页面实时生成 `js/sponsors.js` / `js/friends.js` 全文
 3. 点「下载」（或复制），替换项目里的同名文件，部署即生效
 
