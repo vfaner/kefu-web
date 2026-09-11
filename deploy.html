@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>部署文档 · Docker Compose 与 systemd+Nginx 两种方案 | 智能客服系统</title>
+<meta name="description" content="Docker Compose 与 systemd+Nginx 两套部署方案，SSE 必须关 proxy_buffering、上线先改默认密码、iframe 尺寸三个必知坑，附完整安全清单与 Nginx 配置。" />
+<meta name="keywords" content="部署,Docker Compose,systemd,Nginx,SSE,proxy_buffering,智能客服上线,安全清单" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./deploy.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="部署文档 · 智能客服系统" />
+<meta property="og:description" content="Docker Compose 与 systemd+Nginx 两套方案，三个必须知道的坑和安全清单。" />
+<meta property="og:url" content="./deploy.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "部署文档", "item": "./deploy.html" }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="deploy">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" class="active" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.deploy">部署文档</b>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════ 两套方案 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="deploy.tag">部署文档</span>
+      <h1 data-i18n="deploy.title">部署到服务器</h1>
+      <p data-i18n="deploy.sub">两套方案任选，仓库里有完整的 <code>docs/DEPLOYMENT.md</code></p>
+    </div>
+
+    <div class="doc-grid">
+      <div class="doc reveal">
+        <h3 data-i18n="deploy.d1.title">🐳 Docker Compose</h3>
+        <p data-i18n="deploy.d1.desc">环境隔离，一条命令起停，迁移方便。</p>
+        <p class="note" data-i18n="deploy.d1.note">仓库自带 <code>docker-compose.yml</code>，MySQL / Redis / Qdrant / Milvus 按需起停。</p>
+        <div class="code">
+<button class="copy">复制</button><span class="c"># 装 Docker</span>
+<span class="k">curl</span> -fsSL <span class="s">https://get.docker.com</span> | sh
+
+<span class="c"># 拉代码</span>
+<span class="k">cd</span> /opt &amp;&amp; <span class="k">git</span> clone <span class="s">&lt;仓库地址&gt;</span> ics
+<span class="k">cd</span> ics
+
+<span class="c"># 配置（必改 SECRET_KEY 和 CORS）</span>
+<span class="k">cp</span> backend/.env.example backend/.env
+
+<span class="c"># 启动</span>
+<span class="k">docker</span> compose -f docker-compose.prod.yml up -d --build</div>
+      </div>
+
+      <div class="doc reveal">
+        <h3 data-i18n="deploy.d2.title">🔧 systemd + Nginx</h3>
+        <p data-i18n="deploy.d2.desc">不用 Docker，直接在宿主机跑。</p>
+        <p class="note" data-i18n="deploy.d2.note">单台云服务器最省心：systemd 负责守护进程，Nginx 负责反代与 HTTPS。</p>
+        <div class="code">
+<button class="copy">复制</button><span class="c"># 建专用用户（不要用 root 跑应用）</span>
+<span class="k">sudo</span> useradd -r -s /bin/false -d /opt/ics csapp
+
+<span class="c"># 装依赖</span>
+<span class="k">cd</span> /opt/ics/backend
+<span class="k">sudo</span> -u csapp python3 -m venv .venv
+<span class="k">sudo</span> -u csapp .venv/bin/pip install -r requirements.txt
+
+<span class="c"># 写 systemd 服务后启动</span>
+<span class="k">sudo</span> systemctl enable --now ics</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 三个坑 + Nginx + 安全清单 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="doc reveal">
+      <h2 data-i18n="deploy.pitfalls.title">⚠️ 三个必须知道的坑</h2>
+      <p data-i18n="deploy.pitfalls.desc">这三条是部署时最容易出问题的地方。</p>
+
+      <div class="tbl-wrap" style="margin:18px 0">
+        <table class="tbl">
+          <tr><th style="width:170px" data-i18n="deploy.pitfalls.tbl.h1">问题</th><th data-i18n="deploy.pitfalls.tbl.h2">说明</th></tr>
+          <tr>
+            <td data-i18n="deploy.pitfalls.r1.k"><b>上线第一件事：改默认密码</b></td>
+            <td data-i18n="deploy.pitfalls.r1.v">后台<b>已内置登录</b>，但默认账号是公开的 <code>admin</code> / <code>123456</code>。没改就对外，等于把 API Key 配置页开放给所有人。同时把 <code>APP_SECRET_KEY</code> 换成随机值 —— 它负责签发登录 token。应用只绑 <code>127.0.0.1:8000</code>，公网只让 Nginx 露出来。</td>
+          </tr>
+          <tr>
+            <td data-i18n="deploy.pitfalls.r2.k"><b>SSE 必须关缓冲</b></td>
+            <td data-i18n="deploy.pitfalls.r2.v">不关的话回答不会逐字出现，而是等全部生成完才一次性蹦出来，长回答还可能超时断开。</td>
+          </tr>
+          <tr>
+            <td data-i18n="deploy.pitfalls.r3.k"><b>iframe 尺寸要给够</b></td>
+            <td data-i18n="deploy.pitfalls.r3.v">需要 <code>400 × 636</code>，且 <code>background: transparent</code>。给小了面板被裁，不透明会露出白底。</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="code">
+<button class="copy">复制</button><span class="c" data-i18n="deploy.nginxComment"># Nginx 关键配置：SSE 流式问答必须关闭缓冲</span>
+<span class="k">location</span> /api/chat/stream {
+    proxy_pass <span class="s">http://127.0.0.1:8000</span>;
+    proxy_http_version <span class="s">1.1</span>;
+    proxy_buffering <span class="s">off</span>;          <span class="c"># ← 关键</span>
+    proxy_cache <span class="s">off</span>;
+    chunked_transfer_encoding <span class="s">off</span>;
+    proxy_read_timeout <span class="s">300s</span>;
+}
+
+<span class="c" data-i18n="deploy.ingestComment"># 文档入库耗时长，超时要放宽</span>
+<span class="k">location</span> /api/documents/process {
+    proxy_pass <span class="s">http://127.0.0.1:8000</span>;
+    proxy_read_timeout <span class="s">1800s</span>;
+}</div>
+
+      <div class="note">
+        <span data-i18n="deploy.securityNote"><b>安全清单</b>：改掉后台默认密码 <code>admin</code>/<code>123456</code> · 换掉 <code>APP_SECRET_KEY</code>（签发登录 token） · <code>AUTH_ENABLED</code> 保持 <code>true</code> · <code>APP_DEBUG=false</code> · <code>CORS_ORIGINS</code> 限定域名 · 启用 HTTPS · 不用 root 跑 · 给聊天接口限流 · 定期备份 <code>backend/data/</code>（<b>存着你的 API Key</b>，已被 <code>.gitignore</code> 排除）</span>
+      </div>
+    </div>
+
+    <div class="sec-head reveal" style="margin-top:56px;margin-bottom:26px">
+      <h2 data-i18n="deploy.docs.title">继续阅读仓库文档</h2>
+      <p data-i18n="deploy.docs.sub">完整部署文档、API 说明和嵌入指南都在仓库的 <code>docs/</code> 目录。</p>
+    </div>
+    <div style="text-align:center" class="reveal">
+      <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/DEPLOYMENT.md"
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.full">📖 查看完整部署文档</span></a>
+      <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md"
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.api">📡 API 文档</span></a>
+      <a class="btn btn-ghost" href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/EMBED_GUIDE.md"
+         target="_blank" rel="noopener noreferrer"><span data-i18n="deploy.btn.embed">🌐 嵌入指南</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="faq.html"><span data-i18n="nav.faq">常见问题</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

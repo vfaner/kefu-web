@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>常见问题 · 免费商用、API Key、向量库重建、火山 401、SSE 断流 | 智能客服系统</title>
+<meta name="description" content="17 个常见问题：免费商用、GPU 配置、文档格式、默认密码重置、没有 API Key、维度不匹配 2048/1024、火山 401 套餐选择、429 限流、SSE 断流、硬刷新、Python 3.14。" />
+<meta name="keywords" content="常见问题,智能客服 FAQ,默认密码,维度不匹配,火山方舟 401,429,SSE 断流,Python 3.14" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./faq.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="常见问题 · 智能客服系统" />
+<meta property="og:description" content="免费商用、GPU、API Key、向量库重建、火山 401、429、SSE 断流……17 个问答。" />
+<meta property="og:url" content="./faq.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "常见问题", "item": "./faq.html" }
+  ]
+}
+</script>
+
+<!-- FAQ 结构化数据：与页面 17 个问题一一对应 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "真的完全免费吗？可以商用？",
+      "acceptedAnswer": { "@type": "Answer", "text": "是。MIT 协议，可商用、可二次开发、可闭源分发。唯一成本是模型厂商的 API 费用，直接跟厂商结算，项目本身不收费。" }
+    },
+    {
+      "@type": "Question",
+      "name": "没有 GPU 能跑吗？服务器要什么配置？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不需要 GPU，模型推理都在厂商侧。1 万片段以内 2 核 2G 足够，中等规模建议 2 核 4G。12,596 个 2048 维片段的 Chroma 目录实测约 163MB。" }
+    },
+    {
+      "@type": "Question",
+      "name": "支持哪些文档格式？中文效果怎么样？",
+      "acceptedAnswer": { "@type": "Answer", "text": "支持 txt / md / docx / xlsx / pdf，单文件默认 20MB。切分器针对中文专门处理：识别章节、Markdown 标题、第X章、Q&A 对、Excel 工作表，并按中文 embedding 的分数分布引入了 0.76 的相关性分界线。" }
+    },
+    {
+      "@type": "Question",
+      "name": "问什么都回「知识库中没有相关信息」怎么办？",
+      "acceptedAnswer": { "@type": "Answer", "text": "依次检查：文档状态为就绪且分片数大于 0；调低相似度阈值（默认 0.5）；用预览切分效果确认切分合理。希望资料外也能回答时，在 RAG 设置开启自主回答开关。" }
+    },
+    {
+      "@type": "Question",
+      "name": "入库很慢或者中途失败？",
+      "acceptedAnswer": { "@type": "Answer", "text": "多半是 embedding 厂商配额限制。项目有断点续传，再点入库从上次位置继续，不重复消耗配额。大知识库可用 scripts/ingest_retry.py 挂后台跑，或换配额宽松的 embedding。" }
+    },
+    {
+      "@type": "Question",
+      "name": "管理后台有登录吗？部署后安全吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "有内置登录，默认账号 admin / 123456 首次启动自动创建，有效期 7 天。配置和文档接口需要管理员 token，聊天接口与嵌入组件保持公开。上线第一件事是改掉默认密码并设置 APP_SECRET_KEY；API Key 目前是 base64 混淆不是加密，生产环境建议用 KMS/Vault。" }
+    },
+    {
+      "@type": "Question",
+      "name": "可以只用某一个厂商吗？会不会绑定？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不绑定，15 项预设随时可切换。另有两个自定义槽位，任何兼容 OpenAI 或 Anthropic 接口的服务都能接：vLLM、one-api、LiteLLM、Ollama 等。" }
+    },
+    {
+      "@type": "Question",
+      "name": "能嵌到微信小程序里吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "可以，通过小程序 web-view 组件加载，微信/支付宝/抖音都支持（见 EMBED_GUIDE.md），也支持 Electron、Tauri、iOS/Android WebView。需要在小程序后台把域名加入业务域名白名单。" }
+    },
+    {
+      "@type": "Question",
+      "name": "界面支持多语言吗？内网离线能自动选对语言？",
+      "acceptedAnswer": { "@type": "Answer", "text": "支持简中/繁中/日语/英语四种。默认语言先看浏览器时区再看语言偏好，不查 IP，纯内网离线部署一样选得对。切换语言后 AI 回答也跟着换语言。" }
+    },
+    {
+      "@type": "Question",
+      "name": "忘记后台管理员密码了怎么办？",
+      "acceptedAnswer": { "@type": "Answer", "text": "在 backend 目录运行 python -m scripts.reset_admin_password，按提示输入新密码；也支持 --username/--password 非交互式重置和 --list 查看账号。重置后所有设备登出。" }
+    },
+    {
+      "@type": "Question",
+      "name": "还没有任何 API Key，能先把项目跑起来吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "能。非模型类功能全部可用，模型接口返回明确的 llm_error / embedding_error 方便联调；也可以先接 Ollama 本地模型（localhost:11434，Key 随便填）。" }
+    },
+    {
+      "@type": "Question",
+      "name": "入库报 Collection expecting embedding with dimension of 2048, got 1024 是怎么回事？",
+      "acceptedAnswer": { "@type": "Answer", "text": "换了 Embedding 模型但旧集合锁着旧维度，删文档和重启都解不掉。到模型配置页点测试并探测维度，确认后一键重建：后台自动删集合、按新维度重建并重新嵌入全部文档。维度相同但模型不同也必须重建。" }
+    },
+    {
+      "@type": "Question",
+      "name": "火山方舟报 401？",
+      "acceptedAnswer": { "@type": "Answer", "text": "十有八九是产品项选错：包月套餐走 /api/plan/v3（OpenAI）或 /api/plan/v1（Anthropic），模型名固定 ark-code-latest；按量豆包走 /api/v3。用错地址还可能产生额外费用。" }
+    },
+    {
+      "@type": "Question",
+      "name": "聊天时返回 429 怎么办？",
+      "acceptedAnswer": { "@type": "Answer", "text": "429 是厂商侧限流。聊天接口已内置自动重试（45 秒预算、指数退避）；仍触发说明账号配额到顶，稍等或换模型。入库 429 由断点续传处理，可用 ingest_retry.py --cooldown 60 挂后台。" }
+    },
+    {
+      "@type": "Question",
+      "name": "SSE 流式回答在 Nginx 后面一次性蹦出来或中途断流？",
+      "acceptedAnswer": { "@type": "Answer", "text": "Nginx 默认缓冲上游响应。给 /api/chat/stream 单独设置 proxy_buffering off、proxy_cache off，并放宽 proxy_read_timeout；入库接口 /api/documents/process 建议超时放到 1800s。后端已下发 X-Accel-Buffering: no。" }
+    },
+    {
+      "@type": "Question",
+      "name": "更新代码或改了前端，刷新页面却没变化？",
+      "acceptedAnswer": { "@type": "Answer", "text": "后台 /admin、/widget、/embed 已设置 Cache-Control: no-store。仍有残留就硬刷新：Mac Cmd+Shift+R，Windows Ctrl+Shift+R；外部网站的嵌入组件把 ?v=1 版本号递增。" }
+    },
+    {
+      "@type": "Question",
+      "name": "Python 3.14 装不上某些包 / 依赖装进了错误的环境？",
+      "acceptedAnswer": { "@type": "Answer", "text": "langchain-text-splitters 装不上不影响运行，切分器有内置实现，其余依赖已在 Python 3.14.5 验证。多 Python 环境时用 python -m pip install -r requirements.txt 确保装进当前解释器，或直接 python run.py --install。" }
+    }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="faq">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" class="active" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.faq">常见问题</b>
+    </nav>
+  </div>
+</div>
+
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="faq.tag">常见问题</span>
+      <h1 data-i18n="faq.title">你可能会问</h1>
+    </div>
+
+    <div class="faq">
+      <details class="qa reveal" open>
+        <summary data-i18n="faq.q1.q">真的完全免费吗？可以商用？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q1.a1">是。MIT 协议，可商用、可二次开发、可闭源分发，不用付费也不用署名（保留 LICENSE 即可）。</p>
+          <p data-i18n="faq.q1.a2">唯一的成本是<b>模型厂商的 API 费用</b>，这部分直接跟厂商结算，项目本身不收任何费用、不做中间层。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q2.q">没有 GPU 能跑吗？服务器要什么配置？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q2.a1"><b>不需要 GPU</b> —— 模型推理都在厂商侧，本机只做检索和编排。</p>
+          <p data-i18n="faq.q2.a2">小规模（&lt;1 万片段）2 核 2G 就够；中等规模建议 2 核 4G。注意向量数据比想象的占空间：实测 12,596 个片段（2048 维）的 Chroma 目录约 163MB。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q3.q">支持哪些文档格式？中文效果怎么样？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q3.a1">支持 <code>txt</code> / <code>md</code> / <code>docx</code> / <code>xlsx</code> / <code>pdf</code>，单文件默认上限 20MB。</p>
+          <p data-i18n="faq.q3.a2">切分器<b>针对中文做了专门处理</b>：识别<code>【章节】</code>、<code>第X章</code>、中文标点边界，Q&amp;A 问答对不会被拆开。相关性阈值也是按中文 embedding 的实际分数分布调的 —— 中文里即使内容无关相似度也有 0.65 左右，所以单独引入了一个 0.76 的相关性分界线。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q4.q">问什么都回「知识库中没有相关信息」怎么办？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q4.a1">按顺序检查：① 文档状态是否为<b>就绪</b>且分片数 &gt; 0；② 把<b>相似度阈值</b>调低（默认 0.5）；③ 用「预览切分效果」确认文档被合理切分。</p>
+          <p data-i18n="faq.q4.a2">如果希望资料外的问题也能回答，到「RAG 设置」开启<b>自主回答</b>开关。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q5.q">入库很慢或者中途失败？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q5.a1">多半是 embedding 厂商的配额限制（实测火山方舟的配额是长周期累计的）。</p>
+          <p data-i18n="faq.q5.a2">项目已做<b>断点续传</b>：中断后进度保留，再点「入库」从上次位置继续，已完成的片段不会重复消耗配额。大知识库建议用 <code>scripts/ingest_retry.py</code> 挂后台跑。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q6.q">管理后台有登录吗？部署后安全吗？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q6.a1"><b>有内置登录</b>。访问 <code>/admin/</code> 下任何页面都会先跳登录页，默认账号 <code>admin</code> / <code>123456</code> 首次启动自动创建，登录有效期 7 天。配置类和文档类接口全部需要管理员 token；聊天接口和嵌入组件保持公开 —— 否则嵌到别人网站上的组件根本跑不通。</p>
+          <p data-i18n="faq.q6.a2">但<b>默认密码必须改掉</b>，这是上线第一件事，同时把 <code>APP_SECRET_KEY</code> 换成随机值。要再加一层，部署文档里给了 SSH 端口转发 / IP 白名单 / Basic 认证三选一。另外 API Key 目前只做了 base64 混淆<b>不是加密</b>，生产环境应该换成 KMS / Vault。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q7.q">可以只用某一个厂商吗？会不会绑定？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q7.a1">不绑定。15 项预设只是帮你省去查文档填地址的功夫，随时可以在页面上切换。</p>
+          <p data-i18n="faq.q7.a2">还有两个<b>自定义槽位</b>：任何兼容 OpenAI 或 Anthropic 接口的服务都能接 —— 自建 vLLM、one-api、LiteLLM、Ollama 本地模型都可以。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q8.q">能嵌到微信小程序里吗？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q8.a1">可以，通过小程序的 <code>web-view</code> 组件加载。仓库里的 <code>docs/EMBED_GUIDE.md</code> 有微信/支付宝/抖音各平台的具体做法，以及 Electron、Tauri、iOS/Android WebView 的接入方式。</p>
+          <p data-i18n="faq.q8.a2">注意需要在小程序后台把域名加入<b>业务域名白名单</b>。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q9.q">界面支持多语言吗？内网离线能自动选对语言？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q9.a1">支持<b>简体中文 / 繁體中文 / 日本語 / English</b> 四种，管理后台、聊天组件、独立聊天页都能切，选择记在 <code>localStorage</code>，后台和组件共用一个键。</p>
+          <p data-i18n="faq.q9.a2">默认语言<b>先看浏览器时区，再看语言偏好，不查 IP</b> —— 内网里客户端地址是 <code>10.x</code> / <code>192.168.x</code> 本身不带地区信息，离线环境也连不上任何 IP 库，所以纯内网部署一样判断得对。切换语言后 AI 回答也跟着换：知识库仍是中文、检索逻辑一个字没改，只在提示词后面追加一段用目标语言写的作答指令。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q10.q">忘记后台管理员密码了怎么办？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q10.a1">在 <code>backend/</code> 目录下跑重置脚本：<code>python -m scripts.reset_admin_password</code>，按提示输入新密码（输入时不回显）。</p>
+          <p data-i18n="faq.q10.a2">也可以非交互式重置：<code>python -m scripts.reset_admin_password --username admin --password 新密码</code>；加 <code>--list</code> 先看看有哪些账号。重置后所有设备都会被登出，需要用新密码重新登录。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q11.q">还没有任何 API Key，能先把项目跑起来吗？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q11.a1">能。服务正常启动，非模型类功能（后台、文档管理、嵌入代码等）全部可用；涉及模型调用的接口会返回明确的 <code>llm_error</code> / <code>embedding_error</code>，方便先把前后端联调跑通，Key 到了填上即可。</p>
+          <p data-i18n="faq.q11.a2">也可以先接 <b>Ollama 本地模型</b>：地址 <code>localhost:11434</code>，Key 随便填，不花一分钱。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q12.q">入库报 dimension of 2048, got 1024 是怎么回事？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q12.a1">这是<b>换了 Embedding 模型、但旧集合还锁着旧维度</b>导致的。删文档、重启服务都解不掉 —— 空集合也保留维度锁，必须重建向量库。</p>
+          <p data-i18n="faq.q12.a2">到「模型配置」页点 <b>🔌 测试并探测维度</b>，横幅会写明锁定维度与当前模型维度，确认后<b>一键重建</b>：后台自动删集合、重建并把全部文档重新嵌入。即使新旧模型维度恰好相同，只要不是同一个模型也必须重建 —— 向量空间互不相通，否则检索会静默变成噪声。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q13.q">火山方舟报 401？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q13.a1">十有八九是产品项选错了。包月套餐与按量付费是两个 Base URL：包月走 <code>/api/plan/v3</code>（OpenAI）或 <code>/api/plan/v1</code>（Anthropic），按量（豆包）走 <code>/api/v3</code>。</p>
+          <p data-i18n="faq.q13.a2">包月套餐的模型名必须固定填 <code>ark-code-latest</code>，具体路由到哪个模型在火山控制台选。用错地址不仅报错，还可能产生额外费用。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q14.q">聊天时返回 429 怎么办？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q14.a1">429 是厂商侧限流。聊天接口已内置自动重试（45 秒预算、指数退避），正常使用基本不会看到。</p>
+          <p data-i18n="faq.q14.a2">连续高频提问仍触发，说明账号配额已达上限 —— 稍等一会儿，或换配额更高的模型。入库时的 429 则由断点续传机制处理，大知识库可用 <code>scripts/ingest_retry.py --cooldown 60</code> 挂后台跑。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q15.q">SSE 流式回答在 Nginx 后面一次性蹦出来 / 中途断流？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q15.a1">Nginx 默认会缓冲上游响应，流式输出被攒成了一坨。给聊天接口单独关掉：<code>proxy_buffering off;</code> <code>proxy_cache off;</code>，长回答还应放宽读超时。</p>
+          <p data-i18n="faq.q15.a2"><a href="deploy.html">部署页</a>有可直接抄的完整配置。后端本身已下发 <code>X-Accel-Buffering: no</code>，但反向代理上的缓冲仍建议显式关闭。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q16.q">更新代码 / 改了前端，刷新页面却没变化？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q16.a1">后端对 <code>/admin</code>、<code>/widget</code>、<code>/embed</code> 已设置 <code>Cache-Control: no-store</code>，正常刷新即可。仍有残留就硬刷新：Mac 按 <code>Cmd+Shift+R</code>，Windows 按 <code>Ctrl+Shift+R</code>。</p>
+          <p data-i18n="faq.q16.a2">嵌入到外部网站的组件记得把引用地址的 <code>?v=1</code> 版本号递增，逼着浏览器和 CDN 拿新文件。</p>
+        </div>
+      </details>
+
+      <details class="qa reveal">
+        <summary data-i18n="faq.q17.q">Python 3.14 装不上某些包 / 依赖装进了错误的环境？</summary>
+        <div class="qa-body">
+          <p data-i18n="faq.q17.a1"><code>langchain-text-splitters</code> 在新版本 Python 上装不上不影响运行 —— 切分器有内置实现，不依赖这个包；其余依赖已在 Python 3.14.5 上验证通过。</p>
+          <p data-i18n="faq.q17.a2">多 Python 环境（系统解释器、Homebrew、PyCharm 虚拟环境并存）时，用 <code>python -m pip install -r requirements.txt</code> 而不是裸 <code>pip install</code>，确保装的是当前 <code>python</code> 对应的环境；也可以直接 <code>python run.py --install</code> 让启动脚本自己装。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="quickstart.html"><span data-i18n="nav.start">快速开始</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

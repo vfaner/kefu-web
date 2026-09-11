@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>捐赠支持 · 微信 / 支付宝 / QQ 收款码与赞助名单 | 智能客服系统</title>
+<meta name="description" content="请作者喝杯咖啡。微信、支付宝、QQ 三种收款码，转账备注昵称即可登记赞助名单；也可联系 QQ 817094 或微信 hua47609 手动添加。邮箱脱敏展示，主页仅接受 http/https 链接。" />
+<meta name="keywords" content="智能客服赞助,开源捐赠,支持开源,赞助名单,微信赞赏,支付宝收款" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./donate.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="捐赠支持 · 智能客服系统" />
+<meta property="og:description" content="微信、支付宝、QQ 三种收款码，完全自愿；赞助名单手动维护，邮箱脱敏展示。" />
+<meta property="og:url" content="./donate.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "捐赠", "item": "./donate.html" }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="donate">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" class="active" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.donate">捐赠</b>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════ 收款码 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="donate.tag">捐赠支持</span>
+      <h1 data-i18n="donate.title">请作者喝杯咖啡</h1>
+      <p data-i18n="donate.desc">这个项目是免费开源的。如果它帮你省下了时间，可以考虑打赏 —— 完全自愿。</p>
+    </div>
+
+    <p class="qr-sub reveal" data-i18n="donate.qrSub">微信 / 支付宝 / QQ 任选其一，金额随意，完全自愿。</p>
+
+    <div class="qr-grid">
+      <div class="qr-card reveal">
+        <div class="qr-title"><span class="qr-ico wx">💬</span><span data-i18n="donate.pay.wechat">微信</span></div>
+        <div class="qr-img">
+          <picture>
+            <source srcset="assets/wechat.webp" type="image/webp" />
+            <img src="assets/wechat.png" alt="微信赞赏码" loading="lazy" width="200" height="200" />
+          </picture>
+        </div>
+        <p class="qr-hint" data-i18n="donate.hint.wechat">用微信扫一扫</p>
+      </div>
+      <div class="qr-card reveal">
+        <div class="qr-title"><span class="qr-ico ali">🅰</span><span data-i18n="donate.pay.alipay">支付宝</span></div>
+        <div class="qr-img">
+          <picture>
+            <source srcset="assets/alipay.webp" type="image/webp" />
+            <img src="assets/alipay.png" alt="支付宝收款码" loading="lazy" width="200" height="200" />
+          </picture>
+        </div>
+        <p class="qr-hint" data-i18n="donate.hint.alipay">用支付宝扫一扫</p>
+      </div>
+      <div class="qr-card reveal">
+        <div class="qr-title"><span class="qr-ico qq">🐧</span><span data-i18n="donate.pay.qq">QQ</span></div>
+        <div class="qr-img">
+          <picture>
+            <source srcset="assets/qq.webp" type="image/webp" />
+            <img src="assets/qq.png" alt="QQ 收款码" loading="lazy" width="200" height="200" />
+          </picture>
+        </div>
+        <p class="qr-hint" data-i18n="donate.hint.qq">用 QQ 扫一扫</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 赞助名单 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">SPONSORS</span>
+      <h2 data-i18n="donate.sp.title">赞助名单</h2>
+      <p data-i18n="donate.sp.sub">按时间倒序，感谢每一位支持者。名单由作者手动维护，更新可能略有延迟。</p>
+    </div>
+
+    <div class="sponsor-stats reveal" id="sponsorStats" hidden>
+      <div class="sp-stat">
+        <div class="sp-n" id="spCount">0</div>
+        <div class="sp-t" data-i18n="donate.sp.count">赞助人数</div>
+      </div>
+      <div class="sp-stat">
+        <div class="sp-n" id="spTotal">¥0</div>
+        <div class="sp-t" data-i18n="donate.sp.total">累计金额</div>
+      </div>
+      <div class="sp-stat">
+        <div class="sp-n" id="spLatest">—</div>
+        <div class="sp-t" data-i18n="donate.sp.latest">最近一笔</div>
+      </div>
+    </div>
+
+    <div class="table-scroll reveal" id="sponsorWrap" hidden>
+      <table class="sponsor-table">
+        <thead>
+          <tr>
+            <th data-i18n="donate.th.name">昵称</th>
+            <th class="num" data-i18n="donate.th.amount">金额</th>
+            <th data-i18n="donate.th.email">邮箱（脱敏）</th>
+            <th data-i18n="donate.th.site">主页</th>
+            <th data-i18n="donate.th.date">日期</th>
+          </tr>
+        </thead>
+        <tbody id="sponsorBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 名单超过 15 位时多余的行先收起，点按钮展开（js/main.js 控制） -->
+    <div class="sp-more" id="spMoreWrap" hidden>
+      <button class="btn btn-ghost btn-sm" id="spMore" type="button">展开全部</button>
+    </div>
+
+    <div class="empty-state reveal" id="sponsorEmpty" hidden>
+      <div class="empty-ico">☕</div>
+      <p data-i18n="donate.empty">还没有赞助记录。来做第一位赞助者吧 🎉</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 登记方式 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">HOW TO REGISTER</span>
+      <h2 data-i18n="donate.reg.title">赞助后如何留名</h2>
+      <p data-i18n="donate.reg.sub">名单是纯静态数据，作者定期手动更新，两种登记方式任选。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3 data-i18n="donate.reg.r1.title">转账时备注</h3>
+        <p data-i18n="donate.reg.r1.desc">打赏时在转账备注里写上<b>昵称</b>（想留主页或邮箱也可以一并写上）。作者会定期把名单整理进官网；什么都没写的记录会显示为「匿名朋友」。</p>
+      </div>
+      <div class="card reveal">
+        <h3 data-i18n="donate.reg.r2.title">联系作者手动登记</h3>
+        <p data-i18n="donate.reg.r2.desc">忘了备注，或者想确认展示成什么名字、什么顺序，可以加作者好友，发一句「来自官网赞助」即可：</p>
+        <div class="contact-list">
+          <div class="contact">
+            <span class="contact-k">🐧 <span data-i18n="donate.contact.qq">QQ</span></span>
+            <code class="contact-v">817094</code>
+            <button class="copy-inline" data-copy="817094" type="button">复制</button>
+          </div>
+          <div class="contact">
+            <span class="contact-k">💬 <span data-i18n="donate.contact.wechat">微信</span></span>
+            <code class="contact-v">hua47609</code>
+            <button class="copy-inline" data-copy="hua47609" type="button">复制</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip reveal" data-i18n="donate.privacy">
+      <b>隐私说明：</b>名单中的邮箱一律脱敏展示（如 <code>z***@qq.com</code>），网站数据文件里同样不存完整邮箱；不想留名的赞助者显示为「匿名朋友」。赞助者主页链接以 <code>rel="sponsored nofollow noopener"</code> 打开，只接受 http/https 地址。
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 其他支持方式 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">OTHER WAYS</span>
+      <h2 data-i18n="donate.other.title">不花钱，同样是支持</h2>
+      <p data-i18n="donate.other.sub">对开源项目来说，下面这些和打赏一样有价值。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal">
+        <h3 data-i18n="donate.other.star.title">⭐ 点个 Star</h3>
+        <p data-i18n="donate.other.star.desc">让更多人看到这个项目，也是作者持续更新最直接的动力。</p>
+        <p style="margin-top:12px"><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer">GitHub →</a></p>
+      </div>
+      <div class="card reveal">
+        <h3 data-i18n="donate.other.issue.title">📝 提 Issue / 建议</h3>
+        <p data-i18n="donate.other.issue.desc">报 bug、说体验、想要什么新功能，详细的反馈比赏金更珍贵。</p>
+        <p style="margin-top:12px"><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer">Issues →</a></p>
+      </div>
+      <div class="card reveal">
+        <h3 data-i18n="donate.other.share.title">🔀 贡献代码 / 推荐给朋友</h3>
+        <p data-i18n="donate.other.share.desc">欢迎提 PR；或者把它推荐给正在找客服系统的朋友。</p>
+        <p style="margin-top:12px"><a href="https://github.com/vfaner/intelligent-customer-service/pulls" target="_blank" rel="noopener noreferrer">Pull requests →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="quickstart.html"><span data-i18n="nav.start">快速开始</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/sponsors.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

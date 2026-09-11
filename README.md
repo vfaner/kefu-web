@@ -1,7 +1,7 @@
 # 智能客服系统 · 官方网站
 
-> 为 [智能客服系统](https://github.com/vfaner/intelligent-customer-service) 打造的纯静态单页官网。
-> 零框架、零构建、零依赖，一个 HTML 文件跑完整站。
+> 为 [智能客服系统](https://github.com/vfaner/intelligent-customer-service) 打造的纯静态多页官网。
+> 零框架、零构建、零依赖，原生 HTML/CSS/JS。
 > SEO 友好，支持中英双语，GitHub Actions 推送即部署。
 
 [![GitHub](https://img.shields.io/badge/GitHub-vfaner%2Fkefu--web-blue?logo=github)](https://github.com/vfaner/kefu-web)
@@ -22,29 +22,45 @@
 
 ## ✨ 项目定位
 
-这是一个**产品官网 Landing Page**，用来展示和推广开源智能客服系统。
+这是一个**产品官网**，用来展示和推广开源智能客服系统。
 适合作为：
 
 - 🏢 **开源项目官网** — 介绍产品功能、截图、部署文档
-- 📦 **软件产品落地页** — SaaS / 工具类产品的营销首页
-- 🚀 **快速上线的宣传页** — 无需后端、无需数据库，扔到任何静态服务器就能跑
+- 📦 **软件产品站** — SaaS / 工具类产品的营销站
+- 🚀 **快速上线的宣传站** — 无需后端、无需数据库，扔到任何静态服务器就能跑
 - 🎨 **纯静态官网模板** — 换文案、换截图、换配色就是一个新站
+
+## 🗂 页面结构（多页站）
+
+官网不再是单页，每个菜单对应一个独立 HTML —— 内容更丰富，也更利于搜索引擎收录。
+**全站链接保持相对路径**，同一份代码同时服务于独立域名（kefu.qqmu.com）与
+GitHub Pages 子路径（/kefu-web/）。
+
+| 页面 | 文件 | 内容 |
+|---|---|---|
+| 首页 | `index.html` | Hero、数据条、精选功能卡、预览精选、三步上手、友情链接、CTA |
+| 产品介绍 | `features.html` | 13 张功能卡、15 家模型厂商表、3 种向量库、重建向量库、中文切分、回答策略 |
+| 效果预览 | `preview.html` | 11 个 Tab 切换后台/组件截图 |
+| 快速开始 | `quickstart.html` | 三步上手、嵌入代码、环境要求、run.py 命令行参数 |
+| 部署文档 | `deploy.html` | Docker Compose / systemd 两套方案、避坑、Nginx SSE 配置、安全清单 |
+| 常见问题 | `faq.html` | 17 条可折叠问答（FAQPage 结构化数据） |
+| 捐赠 | `donate.html` | 微信/支付宝/QQ 收款码、赞助名单、登记方式、其他支持方式 |
+| 后台 | `admin/index.html` | 赞助名单 + 友情链接管理（`noindex`，不进 sitemap） |
+
+旧的单页锚点链接仍可访问：`index.html#features`、`#preview`、`#start`、`#deploy`、
+`#faq`、`#donate` 会自动跳转到对应子页面（见 `js/main.js` 的 HASH_REDIRECTS）。
 
 ## 🛠 技术架构
 
 ```
 ┌──────────────────────────────────────────────────┐
 │                    浏览器渲染                      │
-│  ┌──────────┐  ┌────────────┐  ┌──────────────┐ │
-│  │ index.html│  │ style.css  │  │   main.js    │ │
-│  │  语义化    │  │  CSS 变量  │  │  原生 JS     │ │
-│  │  单页结构  │  │  深浅模式  │  │  零依赖      │ │
-│  └──────────┘  │  响应式    │  │  动画/交互   │ │
-│                └────────────┘  └──────────────┘ │
-│  ┌───────────────────────────────────────────┐  │
-│  │              i18n.js                       │  │
-│  │  中英双语 · 时区自动检测 · 本地化持久化    │  │
-│  └───────────────────────────────────────────┘  │
+│  index/features/preview/quickstart/deploy/        │
+│  faq/donate.html  ·  css/style.css（CSS 变量）    │
+│  js/main.js（原生 JS，按元素存在与否分页生效）     │
+│  js/i18n.js（中英 500+ 词条，body[data-page]      │
+│              按页切换 title/description/keywords）│
+│  js/sponsors.js · js/friends.js（纯静态数据）     │
 └──────────────────────────────────────────────────┘
                           │
                           ▼
@@ -58,31 +74,15 @@
 
 | 维度 | 选型 | 说明 |
 |---|---|---|
-| **HTML** | 原生语义化标签 | `<header>` / `<main>` / `<section>` / `<footer>`，利于 SEO |
-| **CSS** | 纯手写 + CSS 变量 | 深色模式、响应式、玻璃拟态，无 Tailwind / Sass |
+| **HTML** | 原生语义化标签 | 每页恰好一个 h1，面包屑 + JSON-LD，利于 SEO |
+| **CSS** | 纯手写 + CSS 变量 | 深色模式、响应式，无 Tailwind / Sass |
 | **JS** | 原生 Vanilla JS | 无 jQuery / 无框架 / 无打包，直接引用 |
-| **i18n** | 220+ 词条词典 | 时区自动判定中英文，localStorage 记忆选择 |
-| **图片** | WebP + PNG 双格式 | `<picture>` 标签优雅降级，体积减少 73% |
+| **i18n** | 500+ 词条词典 | 时区自动判定中英文，localStorage 记忆选择 |
+| **数据** | 静态 JS 文件 | 赞助名单/友链存于 `js/*.js`，普通 `<script>` 加载，`file://` 也能用 |
+| **图片** | WebP + PNG 双格式 | `<picture>` 标签优雅降级 |
 | **构建** | 零构建 | 没有 npm / webpack / vite，改完直接刷新 |
 | **部署** | GitHub Actions | push 到 main 自动发布，也可放任意静态服务器 |
-| **SEO** | 结构化数据 + 百度推送 | SoftwareApplication / FAQPage JSON-LD |
-
-## 🎯 页面模块
-
-单页结构，共 9 个区块，`#锚点` 平滑滚动跳转：
-
-| 区块 | id | 内容 |
-|---|---|---|
-| 导航栏 | — | Logo、菜单（7项）、语言切换、主题切换、GitHub、下载按钮 |
-| Hero 首屏 | `#top` | 主标题 + 副标题 + 数据条 + 双截图叠放（后台 + 浮动客服窗） |
-| 产品介绍 | `#features` | 9 张功能卡片，横向 3 列 |
-| 效果预览 | `#preview` | 8 个 Tab 切换后台截图，左右布局（文字 + 大图） |
-| 快速开始 | `#start` | 3 步上手 + 嵌入代码 + 环境要求表格 |
-| 部署文档 | `#deploy` | Docker / systemd 两套方案 + 避坑指南 + Nginx 配置 |
-| 常见问题 | `#faq` | 8 条可折叠问答 |
-| 捐赠弹窗 | — | 点击导航栏「捐赠」弹出，微信 / 支付宝 / QQ 切换 |
-| CTA | — | 行动召唤 + 下载按钮 |
-| 页脚 | — | 4 列链接 + 版权信息 |
+| **SEO** | 结构化数据 + 百度推送 | 每页独立 meta/OG/canonical + BreadcrumbList，FAQPage，全站自动推送 |
 
 ## 🚀 快速开始
 
@@ -96,26 +96,15 @@ npx serve -l 5173
 
 然后打开 http://localhost:5173
 
-> 直接双击 `index.html` 也能看，但 `file://` 协议下剪贴板 API 不可用
+> 直接双击 HTML 也能看，`file://` 协议下剪贴板 API 不可用
 > （代码块复制会退回到 `execCommand` 兼容路径），建议用 http。
+> 后台页 `admin/index.html` 特意用普通 `<script>` 读数据，双击打开也能正常用。
 
 ### 部署到 GitHub Pages
 
 1. 推送代码到 GitHub 仓库
 2. 仓库 **Settings → Pages → Source** 选 **GitHub Actions**
 3. 推送 `main` 分支自动部署，1-2 分钟生效
-
-### 部署到 Gitee Pages（国内镜像）
-
-仓库已同步到 Gitee：<https://gitee.com/super_rgh/kefu-web>
-
-1. 进入 Gitee 仓库 → 服务 → **Gitee Pages**
-2. 部署分支选 `main`，部署目录留空（根目录）
-3. 点击「启动」，等 1 分钟左右生成访问地址
-4. 也可以绑定自己的域名，国内访问速度更快
-
-> 每次代码更新后，Gitee Pages 需要手动点「更新」（免费版不支持自动部署），
-> 或者配置 Gitee Go 流水线实现自动更新。
 
 ### 部署到宝塔 / 自己的服务器
 
@@ -126,28 +115,84 @@ npx serve -l 5173
 
 ```
 .
-├── index.html              单页（所有内容都在这里）
+├── index.html              首页
+├── features.html           产品介绍
+├── preview.html            效果预览（11 个截图 Tab）
+├── quickstart.html         快速开始
+├── deploy.html             部署文档
+├── faq.html                常见问题
+├── donate.html             捐赠页
 ├── css/
 │   └── style.css           全部样式（深色模式、响应式、动画）
 ├── js/
-│   ├── main.js             交互（主题/Tab/复制/动画/捐赠弹窗）
-│   └── i18n.js             中英双语词典 + 切换逻辑
+│   ├── main.js             交互（主题/Tab/复制/动画/赞助与友链渲染/锚点跳转）
+│   ├── i18n.js             中英双语词典 + 切换逻辑
+│   ├── sponsors.js         赞助名单数据（由后台生成）
+│   └── friends.js          友情链接数据（由后台生成）
+├── admin/
+│   ├── index.html          赞助/友链管理后台（noindex）
+│   └── nginx-auth.example.conf  Nginx auth_basic 配置示例
 ├── assets/                 图片资源（PNG + WebP 双格式）
-├── robots.txt              SEO 爬虫规则
-├── sitemap.xml             站点地图
-├── .nojekyll               GitHub Pages 跳过 Jekyll（空文件）
-├── .gitignore              忽略规则
-├── .github/workflows/
-│   └── deploy.yml          GitHub Actions 自动部署
+│   └── friends/            友链本地图标目录
+├── robots.txt              SEO 爬虫规则（Disallow /admin/）
+├── sitemap.xml             站点地图（相对地址）
+├── check.sh                发布前自检脚本（19 项）
 └── README.md               ← 你正在看的
 ```
+
+## 🧑‍💼 赞助名单 / 友情链接维护
+
+纯静态站没有数据库，维护流程是「本地生成 → 替换文件 → 上线」：
+
+1. 浏览器打开 `admin/index.html`（线上建议先加 Nginx 密码保护，见
+   `admin/nginx-auth.example.conf`）
+2. 在表格里增删改赞助者或友链，页面实时生成 `js/sponsors.js` / `js/friends.js` 全文
+3. 点「下载」（或复制），替换项目里的同名文件，部署即生效
+
+**后台在各部署形态下的防护（三层）：**
+
+| 层 | 作用 | 边界 |
+|---|---|---|
+| Nginx `auth_basic`（自己的服务器） | 请求层 401，curl/源码都绕不过 | 仅 kefu.qqmu.com 这类自主部署；GitHub Pages 不支持 |
+| GitHub Actions 发布前 `rm -rf admin`（见 `deploy.yml`） | `vfaner.github.io/kefu-web/admin/` 物理 404 | 仓库源码公开仍可见（但本就无秘密） |
+| 页面域名锁（仅放行 kefu.qqmu.com / localhost / file://） | 其他域名/IP/镜像只显示 404 卡片，脚本不初始化 | 纯前端检查，curl/禁用 JS 可绕过，只负责「不露入口」 |
+
+> `kefu.qqmu.com` 走服务器全量部署（git pull / rsync 整个仓库）；
+> 不要从 GitHub Pages 产物同步，否则 admin/ 会缺失。
+> 后台无密码逻辑、无服务端写入、数据文件本就公开 —— 它不含秘密，
+> 以上措施防的是「入口暴露」和陌生人乱点，不是防机密泄露。机密（如完整邮箱）
+> 永远不要写进仓库。
+
+安全细节：
+
+- **邮箱自动脱敏**：输入完整邮箱失焦后变成 `z***@qq.com`，写进文件的永远是脱敏值
+  （数据文件公开可下载）；`check.sh` 会拦截未脱敏邮箱
+- **链接白名单**：赞助者主页与友链只接受 http(s)，`javascript:` 等协议写进去也不渲染；
+  赞助外链统一带 `rel="sponsored nofollow noopener"`
+- **友链区块按需出现**：首页没有任何「显示中」的友链时，整个区块不渲染
+- **图标容错**：友链图标加载失败自动退化为首字母方块；图标可放 `assets/friends/`
+- 后台页 `noindex,nofollow`、不进 sitemap、robots 禁抓，但真正的门是服务器层的
+  auth_basic —— 页面本身不含任何秘密，读到的数据本来就是公开的
+
+## 🧪 发布前自检
+
+```bash
+./check.sh
+```
+
+检查项包括：7 个公开页齐全、导航/页脚跨页一致、active 指向自身、相对资源都存在、
+零站外资源请求、每页 title/description/canonical 唯一、JS 语法检查、
+JSON-LD 可解析、每页恰好一个 h1、面包屑文案与结构化数据一致、Tab 与面板一一对应、
+赞助邮箱已脱敏、数据文件可被 node 执行、sitemap/robots 覆盖、admin 未被收录等。
 
 ## 🎨 自定义指南
 
 ### 改文案
 
-直接打开 `index.html` 找对应区块改就行，中文内容都写在标签里。
-如果要加/改英文翻译，编辑 `js/i18n.js` 里的 `en` 字典。
+页面里的中文是默认文案，直接在对应 HTML 里改；
+英文翻译在 `js/i18n.js` 的 `en` 字典里，键名通过 `data-i18n` 挂在标签上。
+各页的 title/description/keywords 走按页命名空间
+（`meta.title.features` 这类，缺省回退 `meta.title`），由 `<body data-page="...">` 选择。
 
 ### 改主题色
 
@@ -161,18 +206,17 @@ npx serve -l 5173
 }
 ```
 
-### 改功能卡片 / 截图 / FAQ
+### 改各页内容
 
 | 想改什么 | 位置 |
 |---|---|
-| 导航菜单 | `<header class="nav">` |
-| Hero 标题 / 副文案 | `<section class="hero">` |
-| 数据条数字 | `.stats` 里的 `data-to` 属性 |
-| 功能卡片（9个） | `<section id="features">` |
-| 预览截图（8个Tab） | `<section id="preview">`，`data-p` 与 `id` 对应 |
-| 快速开始 / 部署命令 | `<section id="start">` / `<section id="deploy">` |
-| 常见问题 | `<section id="faq">` |
-| 赞赏码图片 | `assets/wechat.png` / `alipay.png` / `qq.png` |
+| 导航菜单 / 页脚 | 每个 HTML 顶部/底部（各页必须保持一致，check.sh 会比对哈希） |
+| 首页 Hero / 数据条 | `index.html`（`.stats` 的 `data-to` 控制数字动画） |
+| 功能卡片（13 张） | `features.html` |
+| 预览截图（11 个 Tab） | `preview.html`，`data-p` 与面板 `id` 对应 |
+| 上手步骤 / 部署命令 | `quickstart.html` / `deploy.html` |
+| 常见问题 | `faq.html`（同时改顶部 FAQPage JSON-LD） |
+| 收款码图片 | `donate.html`，图源 `assets/wechat|alipay|qq.png/.webp` |
 
 新增元素想要滚动进入动画，加 `class="reveal"` 即可。
 
@@ -190,10 +234,10 @@ for f in assets/*.png; do cwebp -q 82 "$f" -o "${f%.png}.webp"; done
 
 ## ♿ 可访问性 & 兼容性
 
-- ✅ 语义化 HTML 结构
-- ✅ 支持键盘导航（Tab / Enter / ESC）
-- ✅ 深色模式自动跟随系统，可手动切换
-- ✅ 尊重 `prefers-reduced-motion`（减弱动效用户不播放动画）
+- ✅ 语义化 HTML 结构，每页一个 h1
+- ✅ 支持键盘导航（Tab / Enter / 方向键切截图）
+- ✅ 深色模式自动跟随系统，可手动切换，防 FOUC
+- ✅ 尊重 `prefers-reduced-motion`
 - ✅ 响应式：1024px（平板）/ 768px（手机）两个断点
 - ✅ 图片懒加载 + WebP 优化
 - ✅ 现代浏览器全覆盖（Chrome / Edge / Safari / Firefox 近两年版本）
@@ -202,13 +246,14 @@ for f in assets/*.png; do cwebp -q 82 "$f" -o "${f%.png}.webp"; done
 
 已内置：
 
-- 完整的 `<title>` / `description` / `keywords`
+- 每页独立的 `<title>` / `description` / `keywords` / canonical（相对地址）/ OG 标签
 - Open Graph + Twitter Card 社交分享卡片
 - `robots.txt` + `sitemap.xml`
-- **SoftwareApplication** 结构化数据（软件富摘要）
-- **FAQPage** 结构化数据（问答富摘要）
-- 百度自动推送脚本（加快收录）
-- 语义化标签 + 规范的标题层级
+- **SoftwareApplication** 结构化数据（首页）
+- **BreadcrumbList** 结构化数据（每个子页）
+- **FAQPage** 结构化数据（faq 页）
+- 百度自动推送脚本（已挪入 main.js，每个页面都推送）
+- 旧锚点链接 301 式跳转，保证外链不失效
 
 部署上线后建议去**百度搜索资源平台**和**Google Search Console**提交 sitemap。
 

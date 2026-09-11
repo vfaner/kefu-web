@@ -1,9 +1,9 @@
 # Intelligent Customer Service · Official Website
 
-> A pure static single-page website for the
+> A pure static **multi-page** website for the
 > [Intelligent Customer Service](https://github.com/vfaner/intelligent-customer-service) project.
 > Zero framework, zero build step, zero dependencies —
-> one HTML file, fully functional. SEO-friendly, bilingual (EN/ZH),
+> plain HTML/CSS/JS. SEO-friendly, bilingual (EN/ZH),
 > deploys automatically via GitHub Actions.
 
 [![GitHub](https://img.shields.io/badge/GitHub-vfaner%2Fkefu--web-blue?logo=github)](https://github.com/vfaner/kefu-web)
@@ -39,16 +39,12 @@ the open-source Intelligent Customer Service system. Use it as:
 ```
 ┌──────────────────────────────────────────────────┐
 │                   Browser rendering              │
-│  ┌──────────┐  ┌────────────┐  ┌──────────────┐ │
-│  │ index.html│  │ style.css  │  │   main.js    │ │
-│  │ semantic │  │ CSS vars   │  │  vanilla JS  │ │
-│  │ single-pg│  │ dark mode  │  │  zero deps   │ │
-│  └──────────┘  │ responsive │  │  animation   │ │
-│                └────────────┘  └──────────────┘ │
-│  ┌───────────────────────────────────────────┐  │
-│  │               i18n.js                     │  │
-│  │  EN/ZH bilingual · auto-detect timezone   │  │
-│  └───────────────────────────────────────────┘  │
+│  index/features/preview/quickstart/deploy/        │
+│  faq/donate.html · style.css (CSS variables)     │
+│  main.js (vanilla, activates per element)        │
+│  i18n.js (EN/ZH, per-page title/meta via         │
+│           body[data-page])                       │
+│  sponsors.js / friends.js (static data)          │
 └──────────────────────────────────────────────────┘
                           │
                           ▼
@@ -65,28 +61,32 @@ the open-source Intelligent Customer Service system. Use it as:
 | **HTML** | Semantic tags | `<header>` / `<main>` / `<section>` / `<footer>` = better SEO |
 | **CSS** | Hand-written, CSS variables | Dark mode, responsive, glassmorphism — no Tailwind / Sass |
 | **JS** | Vanilla JS | No jQuery, no framework, no bundler — drop-in and it works |
-| **i18n** | 220+ entry dictionary | Auto-detect language by timezone, persists in localStorage |
-| **Images** | WebP + PNG fallback | `<picture>` tag for graceful degradation, 73% smaller with WebP |
+| **i18n** | 500+ entry dictionary | Auto-detect language by timezone, persists in localStorage |
+| **Data** | Static JS files | Sponsor list / friend links live in `js/*.js`, loaded via plain `<script>` (works on `file://`) |
+| **Images** | WebP + PNG fallback | `<picture>` tag for graceful degradation |
 | **Build** | Zero build | No npm / webpack / vite — edit and refresh |
 | **Deploy** | GitHub Actions | Push to `main`, site updates in 1-2 minutes |
-| **SEO** | Structured data + Baidu push | SoftwareApplication / FAQPage JSON-LD |
+| **SEO** | Per-page meta + JSON-LD + Baidu push | BreadcrumbList on every subpage, SoftwareApplication and FAQPage |
 
-## 🎯 Page Sections
+## 🗂 Pages
 
-Single-page layout with 9 sections, smooth-scroll anchor navigation:
+Every menu item is a separate HTML page — richer content, better search indexing.
+**All links stay relative**, so the same build serves both the custom domain
+(kefu.qqmu.com) and the GitHub Pages subpath (/kefu-web/).
 
-| Section | Anchor | Content |
+| Page | File | Content |
 |---|---|---|
-| Nav bar | — | Logo, menu (7 items), language toggle, theme toggle, GitHub, CTA |
-| Hero | `#top` | Headline + subhead + stats bar + dual screenshot (admin + floating widget) |
-| Features | `#features` | 9 feature cards in a 3-column grid |
-| Preview | `#preview` | 8 admin screenshot tabs with side-by-side layout |
-| Get Started | `#start` | 3-step guide + embed code + system requirements table |
-| Deployment | `#deploy` | Docker / systemd approaches + pitfalls + Nginx config |
-| FAQ | `#faq` | 8 collapsible Q&A entries |
-| Donate modal | — | Popup with WeChat / Alipay / QQ payment options |
-| CTA | — | Call-to-action + download button |
-| Footer | — | 4-column link grid + copyright |
+| Home | `index.html` | Hero, stats, featured cards, preview teaser, 3-step teaser, friend links, CTA |
+| Features | `features.html` | 13 feature cards, 15 provider table, 3 vector DBs, one-click rebuild, Chinese-aware chunking, answer strategy |
+| Screenshots | `preview.html` | 11 tabs of admin / widget screenshots |
+| Quick start | `quickstart.html` | 3 steps, embed snippet, requirements, run.py CLI flags |
+| Deployment | `deploy.html` | Docker Compose / systemd, pitfalls, Nginx SSE config, security checklist |
+| FAQ | `faq.html` | 17 collapsible Q&A entries (FAQPage JSON-LD) |
+| Donate | `donate.html` | WeChat / Alipay / QQ QR codes, sponsor list, registration, other ways to support |
+| Admin | `admin/index.html` | Sponsor + friend-link editors (`noindex`, not in sitemap) |
+
+Old single-page anchors still work: `index.html#features`, `#preview`, `#start`,
+`#deploy`, `#faq`, `#donate` redirect to the matching subpage (HASH_REDIRECTS in `js/main.js`).
 
 ## 🚀 Quick start
 
@@ -100,8 +100,10 @@ npx serve -l 5173
 
 Then open http://localhost:5173
 
-> You can also just double-click `index.html`, but the clipboard API won't work
+> You can also just double-click the HTML files, but the clipboard API won't work
 > under `file://` (it falls back to `execCommand`). Use http for best results.
+> The admin page (`admin/index.html`) reads data via plain `<script>` tags,
+> so it works fine when opened directly from `file://` too.
 
 ### Deploy to GitHub Pages
 
@@ -130,29 +132,84 @@ Works great with BT-Panel's **Git auto-deploy** plugin for push-to-update.
 
 ```
 .
-├── index.html              Single page — all content lives here
+├── index.html              Home
+├── features.html           Features
+├── preview.html            Screenshots (11 tabs)
+├── quickstart.html         Quick start
+├── deploy.html             Deployment
+├── faq.html                FAQ
+├── donate.html             Donate
 ├── css/
 │   └── style.css           All styles (dark mode, responsive, animations)
 ├── js/
-│   ├── main.js             Interactions (theme / tabs / copy / modal / animations)
-│   └── i18n.js             Bilingual dictionary + switch logic
+│   ├── main.js             Interactions (theme / tabs / copy / sponsor & friend rendering / hash redirects)
+│   ├── i18n.js             Bilingual dictionary + switch logic
+│   ├── sponsors.js         Sponsor list data (generated by admin)
+│   └── friends.js          Friend-link data (generated by admin)
+├── admin/
+│   ├── index.html          Sponsor / friend-link editor (noindex)
+│   └── nginx-auth.example.conf  Nginx auth_basic example
 ├── assets/                 Images (PNG + WebP dual format)
-├── robots.txt              SEO crawler rules
-├── sitemap.xml             Sitemap
-├── .nojekyll               Skip Jekyll processing on GitHub Pages (empty file)
-├── .gitignore              Ignore patterns
-├── .github/workflows/
-│   └── deploy.yml          GitHub Actions auto-deploy
-├── README.md               Chinese documentation
-└── README.en.md            English documentation (this file)
+│   └── friends/            Local friend-link icons
+├── robots.txt              SEO crawler rules (Disallow /admin/)
+├── sitemap.xml             Sitemap (relative URLs)
+├── check.sh                Pre-release checks (19 items)
+└── README*.md              Documentation
 ```
+
+## 🧑‍💼 Maintaining sponsors and friend links
+
+A static site has no database — the workflow is "generate locally → replace file → deploy":
+
+1. Open `admin/index.html` (protect it with Nginx basic auth in production,
+   see `admin/nginx-auth.example.conf`).
+2. Edit the sponsor / friend-link tables; the full `js/sponsors.js` /
+   `js/friends.js` content is generated live.
+3. Download (or copy), replace the file in the project, deploy.
+
+Admin protection by deployment shape (three layers):
+
+| Layer | Effect | Boundary |
+|---|---|---|
+| Nginx `auth_basic` (own server) | 401 at the request layer; unbeatable via curl/view-source | Self-hosted (kefu.qqmu.com) only; GitHub Pages can't do it |
+| `rm -rf admin` before Pages upload (`deploy.yml`) | `vfaner.github.io/kefu-web/admin/` physically 404s | Source stays visible in the public repo (it holds no secrets) |
+| In-page domain lock (only kefu.qqmu.com / localhost / file:// allowed) | Other domains/IPs/mirrors get a 404 card and the scripts don't initialize | Client-side only — curl/JS-off can bypass it; it merely hides the entry |
+
+> Deploy kefu.qqmu.com from the full repo (git pull / rsync), not from the
+> GitHub Pages artifact, which omits `admin/`.
+> The admin has no password logic, no server-side writes, and its data files are
+> public anyway — these measures hide the entry point; they don't guard secrets.
+> Never commit actual secrets (e.g. full email addresses) into the repo.
+
+Security details: emails are auto-masked on blur (`z***@qq.com`) and `check.sh`
+rejects unmasked ones (the data files are publicly downloadable); links are
+restricted to http(s) (`javascript:` URLs never render); sponsor links carry
+`rel="sponsored nofollow noopener"`; the friends section stays hidden when there
+are no visible records; broken friend icons fall back to an initial-letter tile.
+The admin page is `noindex` and excluded from the sitemap.
+
+## 🧪 Pre-release checks
+
+```bash
+./check.sh
+```
+
+19 checks: pages present, nav/footer identical across pages, active link points
+to itself, all relative resources exist, zero external resource requests,
+unique title/description/canonical, JS syntax, JSON-LD validity, exactly one h1
+per page, crumb text matches BreadcrumbList, tab/panel correspondence,
+masked sponsor emails, executable data files, sitemap/robots coverage,
+noindex admin, and zh/en i18n key parity.
 
 ## 🎨 Customization guide
 
 ### Change copy
 
-Open `index.html` and find the section you want to edit — all Chinese copy lives in the markup.
-To add or update English translations, edit the `en` dictionary in `js/i18n.js`.
+Chinese is the default copy in each HTML file; edit it directly in the relevant page.
+English translations live in the `en` dictionary in `js/i18n.js`, keyed by the
+`data-i18n` attributes. Per-page title/description/keywords use a per-page
+namespace (`meta.title.features` etc., falling back to `meta.title`),
+selected via `<body data-page="...">`.
 
 ### Change theme colors
 
@@ -170,14 +227,13 @@ Edit the CSS variables at the top of `css/style.css`:
 
 | Change | Where to look |
 |---|---|
-| Nav menu | `<header class="nav">` |
-| Hero headline / copy | `<section class="hero">` |
-| Stats numbers | `data-to` attribute inside `.stats` |
-| Feature cards (9 total) | `<section id="features">` |
-| Preview screenshots (8 tabs) | `<section id="preview">`, match `data-p` with panel `id` |
-| Commands / get-started | `<section id="start">` / `<section id="deploy">` |
-| FAQ entries | `<section id="faq">` |
-| Payment QR codes | `assets/wechat.png` / `alipay.png` / `qq.png` |
+| Nav / footer | Top/bottom of every HTML file (must stay identical — check.sh compares hashes) |
+| Hero / stats | `index.html` (`data-to` drives the count-up) |
+| Feature cards (13) | `features.html` |
+| Screenshots (11 tabs) | `preview.html`, match `data-p` with panel `id` |
+| Steps / deploy commands | `quickstart.html` / `deploy.html` |
+| FAQ entries | `faq.html` (update the FAQPage JSON-LD block too) |
+| Payment QR codes | `donate.html`, images in `assets/wechat|alipay|qq.png/.webp` |
 
 Want scroll-in animation on new elements? Just add `class="reveal"`.
 
@@ -207,13 +263,15 @@ then wire up the toggle button to cycle through the new option.
 
 Built-in:
 
-- Full `<title>` / `description>` / `keywords>`
+- Per-page `<title>` / `description>` / `keywords>` / relative canonical / OG tags
 - Open Graph + Twitter Card social meta
 - `robots.txt` + `sitemap.xml`
-- **SoftwareApplication** structured data (rich results)
-- **FAQPage** structured data (FAQ rich results)
-- Baidu auto-push script (faster indexing in China)
-- Semantic tags + proper heading hierarchy
+- **SoftwareApplication** structured data on the home page
+- **BreadcrumbList** structured data on every subpage
+- **FAQPage** structured data on the FAQ page
+- Baidu auto-push script (now in main.js, fires from every page)
+- Old single-page anchors redirect to the new subpages, so existing links keep working
+- Semantic tags + exactly one h1 per page
 
 After deploying, submit your sitemap to
 [Baidu Ziyuan](https://ziyuan.baidu.com) and

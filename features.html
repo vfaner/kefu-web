@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>功能特性 · 15 家模型厂商、三种向量库、一键重建向量库 | 智能客服系统</title>
+<meta name="description" content="15 家模型厂商预设（火山包月/按量分开）、OpenAI 与 Anthropic 双协议、Chroma/Qdrant/Milvus 三种向量库、结构感知切分（0.719→0.791）、换 Embedding 模型一键重建向量库、严格 RAG 回答策略。" />
+<meta name="keywords" content="模型厂商,火山方舟,ark-code-latest,Chroma,Qdrant,Milvus,结构感知切分,RAG 回答策略,一键重建向量库,维度锁" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./features.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="功能特性 · 智能客服系统" />
+<meta property="og:description" content="15 家模型厂商、双协议、三种向量库、结构感知切分、一键重建向量库、严格 RAG。" />
+<meta property="og:url" content="./features.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<!-- 面包屑结构化数据（第二项名称与页面可见面包屑文字一致） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "产品介绍", "item": "./features.html" }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="features">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" class="active" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.features">产品介绍</b>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════ 13 项功能卡 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.tag">产品介绍</span>
+      <h1 data-i18n="features.title">不只是能跑，是能交给别人维护</h1>
+      <p data-i18n="features.sub">大多数 RAG 项目绕不开「改配置 → 跑脚本 → 重启」。这个项目把这些全搬到了网页上。</p>
+    </div>
+
+    <div class="cards">
+      <div class="card reveal">
+        <div class="card-ico">🤖</div>
+        <h2 class="card-h" data-i18n="features.c1.title">15 家厂商，选中就自动填</h2>
+        <p data-i18n="features.c1.desc">DeepSeek、通义千问、火山方舟、智谱、Kimi、千帆、OpenAI、Claude、Gemini、Ollama… 选中厂商自动填 Base URL 和模型名，点「🔄」还能拉取你账号真正可用的模型列表。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🔁</div>
+        <h2 class="card-h" data-i18n="features.c2.title">双协议适配</h2>
+        <p data-i18n="features.c2.desc">OpenAI 的 <code>/chat/completions</code> 和 Anthropic 的 <code>/messages</code> 都支持，切协议自动更新地址。认证头两种都发，兼容各家网关的实现差异。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🧠</div>
+        <h2 class="card-h" data-i18n="features.c3.title">结构感知切分</h2>
+        <p data-i18n="features.c3.desc">识别<code>【章节】</code>、Markdown 标题、<code>第X章</code>、Q&amp;A 对、Excel 工作表，沿语义边界切分并保留标题上下文。实测检索得分从 0.719 提升到 0.791。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🗂</div>
+        <h2 class="card-h" data-i18n="features.c4.title">三种向量库</h2>
+        <p data-i18n="features.c4.desc">Chroma（本地文件、零部署）、Qdrant（生产级）、Milvus（含零安装 Lite 模式）。同一套接口，页面上切换。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🎯</div>
+        <h2 class="card-h" data-i18n="features.c5.title">回答策略可选</h2>
+        <p data-i18n="features.c5.desc">默认严格 RAG：资料外一律拒答，每句话都能追溯到你的文档。也可以开关允许 AI 用自身知识补充回答。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🪟</div>
+        <h2 class="card-h" data-i18n="features.c6.title">组件零依赖</h2>
+        <p data-i18n="features.c6.desc">单文件原生 JS，免构建免打包，不引入任何第三方库。内置 Markdown 渲染和链接识别，支持文件上传和四语言切换。丢到任何页面都能跑。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">⚡</div>
+        <h2 class="card-h" data-i18n="features.c7.title">断点续传入库</h2>
+        <p data-i18n="features.c7.desc">大知识库入库遇到厂商配额限制会自动降批、退避重试。中断后进度保留，再点「入库」从上次位置继续，不重复消耗配额。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">📲</div>
+        <h2 class="card-h" data-i18n="features.c8.title">跨平台嵌入</h2>
+        <p data-i18n="features.c8.desc">网站、微信小程序 <code>web-view</code>、Electron、Tauri、iOS/Android WebView 全覆盖。三种嵌入方式，代码一键复制。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🔓</div>
+        <h2 class="card-h" data-i18n="features.c9.title">MIT 协议</h2>
+        <p data-i18n="features.c9.desc">完全开源免费，可商用、可二次开发、可闭源分发。代码里留了大量「为什么是这个值」的注释，方便你改。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🔐</div>
+        <h2 class="card-h" data-i18n="features.c10.title">后台登录鉴权</h2>
+        <p data-i18n="features.c10.desc">管理后台需要登录，首次启动自动建号（<code>admin</code> / <code>123456</code>），有效期 7 天。配置类和文档类接口全部受保护，聊天接口与嵌入组件仍对访客公开。改密码会立即让其他设备下线。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">🌐</div>
+        <h2 class="card-h" data-i18n="features.c11.title">四语言 · 离线也判断得对</h2>
+        <p data-i18n="features.c11.desc">简中 / 繁中 / 日语 / 英语，后台、组件、独立聊天页都能切。默认语言<b>按浏览器时区判断，不查 IP</b> —— 纯内网、断网部署一样选得对。切换后 AI 回答也跟着换语言。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">⬆︎</div>
+        <h2 class="card-h" data-i18n="features.c12.title">检测更新，但不擅自改代码</h2>
+        <p data-i18n="features.c12.desc">比对当前版本与 GitHub 最新 Release，有新版时按钮上出现红点，展示更新说明和更新命令 —— <b>只检测，不自动 pull</b>。自动拉取会覆盖你未提交的改动，不适合放在一个按钮后面。</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-ico">♻️</div>
+        <h2 class="card-h" data-i18n="features.c13.title">换 Embedding 模型，一键重建向量库</h2>
+        <p data-i18n="features.c13.desc">向量集合与建库时的模型终身绑定：维度不同直接报 <code>dimension of 2048, got 1024</code>，维度相同也会让检索静默变成噪声。点「测试并探测维度」发现不兼容时弹确认框，确认后<b>后台自动删集合、重建、把全部文档重新嵌入</b>，进度可见、限流退避、断点续跑。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 15 家模型厂商明细 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.providers.tag">模型厂商</span>
+      <h2 data-i18n="features.providers.title">15 项预设，两家火山产品分开列</h2>
+      <p data-i18n="features.providers.sub">选中厂商自动填 Base URL 和默认模型，点 🔄 还能拉取你账号下真正可用的模型列表。</p>
+    </div>
+
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th data-i18n="features.providers.hName">厂商</th>
+          <th data-i18n="features.providers.hProto">协议</th>
+          <th data-i18n="features.providers.hNote">说明</th>
+        </tr>
+        <tr><td data-i18n="features.providers.p1.name">DeepSeek（深度求索）</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p1.note">性价比高</td></tr>
+        <tr><td data-i18n="features.providers.p2.name">阿里云 · 通义千问 / 百炼</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p2.note">共用 DashScope 兼容地址</td></tr>
+        <tr><td data-i18n="features.providers.p3.name">火山方舟 · <b>包月套餐</b></td><td data-i18n="features.proto.both">双协议</td><td data-i18n="features.providers.p3.note"><code>/api/plan/v3</code>（OpenAI）与 <code>/api/plan/v1</code>（Anthropic），模型固定填 <code>ark-code-latest</code></td></tr>
+        <tr><td data-i18n="features.providers.p4.name">火山方舟 · <b>豆包</b>（按量付费）</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p4.note"><code>/api/v3</code></td></tr>
+        <tr><td data-i18n="features.providers.p5.name">智谱 GLM</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p5.note">—</td></tr>
+        <tr><td data-i18n="features.providers.p6.name">Kimi（Moonshot 月之暗面）</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p6.note">—</td></tr>
+        <tr><td data-i18n="features.providers.p7.name">百度千帆（ERNIE）</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p7.note">v2 端点</td></tr>
+        <tr><td data-i18n="features.providers.p8.name">OpenAI</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p8.note">国内访问需代理</td></tr>
+        <tr><td data-i18n="features.providers.p9.name">Anthropic Claude</td><td data-i18n="features.proto.anthropic">Anthropic 原生</td><td data-i18n="features.providers.p9.note">官方 Messages 协议</td></tr>
+        <tr><td data-i18n="features.providers.p10.name">胜算云（模型路由）</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p10.note">一个 Key 聚合多家模型</td></tr>
+        <tr><td data-i18n="features.providers.p11.name">优云智算 ⚠</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p11.note">预填参数未经实测，请自行核实</td></tr>
+        <tr><td data-i18n="features.providers.p12.name">Google Gemini ⚠</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p12.note">通过 OpenAI 兼容端点接入</td></tr>
+        <tr><td data-i18n="features.providers.p13.name">Ollama（本地部署）⚠</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p13.note"><code>localhost:11434</code>，Key 随便填</td></tr>
+        <tr><td data-i18n="features.providers.p14.name">自定义 · OpenAI 协议</td><td data-i18n="features.proto.openai">OpenAI 兼容</td><td data-i18n="features.providers.p14.note">vLLM / one-api / LiteLLM / 自建网关</td></tr>
+        <tr><td data-i18n="features.providers.p15.name">自定义 · Anthropic 协议</td><td data-i18n="features.proto.anthropic">Anthropic 原生</td><td data-i18n="features.providers.p15.note">任何 Anthropic 兼容层</td></tr>
+      </table>
+    </div>
+
+    <p class="note reveal" data-i18n="features.providers.unverified"><b>⚠ 标记</b>表示预填地址/模型未经实测核实，页面会显示橙色提示。请对照厂商文档确认，或点 🔄 拉取真实模型列表；其余各项均已实际验证可用。</p>
+
+    <!-- 火山计费警告 -->
+    <div class="doc reveal" style="margin-top:26px;border-left:4px solid var(--accent-warm)">
+      <h3 data-i18n="features.volc.title">⚠️ 火山方舟用户：两个计费产品别选错</h3>
+      <p data-i18n="features.volc.sub">ARK 有两个计费不同的产品，Base URL 不通用 —— <b>用错地址会产生额外费用</b>。</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <tr>
+            <th data-i18n="features.volc.hSituation">你的情况</th>
+            <th data-i18n="features.volc.hChoice">选哪项</th>
+            <th data-i18n="features.volc.hUrl">Base URL</th>
+          </tr>
+          <tr>
+            <td data-i18n="features.volc.r1.k">买了 <b>Coding Plan 包月套餐</b></td>
+            <td data-i18n="features.volc.r1.v">火山方舟 · 包月套餐</td>
+            <td data-i18n="features.volc.r1.u"><code>/api/plan/v3</code>（OpenAI）或 <code>/api/plan/v1</code>（Anthropic）</td>
+          </tr>
+          <tr>
+            <td data-i18n="features.volc.r2.k"><b>按量付费</b></td>
+            <td data-i18n="features.volc.r2.v">火山方舟 · 豆包</td>
+            <td data-i18n="features.volc.r2.u"><code>/api/v3</code></td>
+          </tr>
+        </table>
+      </div>
+      <p class="note" data-i18n="features.volc.footer">包月套餐模型名固定填 <code>ark-code-latest</code>，路由到哪个具体模型在火山控制台选。报 401 十有八九是这里选错了。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 三种向量库 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.vectors.tag">向量库</span>
+      <h2 data-i18n="features.vectors.title">三种向量库，同一个切换入口</h2>
+      <p data-i18n="features.vectors.sub">页面上切换，选中哪个就只显示它需要的参数。<b>切换向量库需重启后端并重新入库</b>（向量数据不跨库迁移）；只是换 Embedding 模型则不用手动删库，见下面的一键重建。</p>
+    </div>
+
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th data-i18n="features.vectors.hType">类型</th>
+          <th data-i18n="features.vectors.hDesc">说明</th>
+          <th data-i18n="features.vectors.hExtra">需要额外服务？</th>
+        </tr>
+        <tr>
+          <td data-i18n="features.vectors.r1.k"><b>Chroma</b>（默认）</td>
+          <td data-i18n="features.vectors.r1.v">本地文件持久化到 <code>./data/chroma_db</code></td>
+          <td data-i18n="features.vectors.r1.e">❌ 开箱即用</td>
+        </tr>
+        <tr>
+          <td data-i18n="features.vectors.r2.k"><b>Qdrant</b></td>
+          <td data-i18n="features.vectors.r2.v">Rust 实现，生产级</td>
+          <td data-i18n="features.vectors.r2.e">✅ <code>docker compose up -d qdrant</code></td>
+        </tr>
+        <tr>
+          <td data-i18n="features.vectors.r3.k"><b>Milvus</b></td>
+          <td data-i18n="features.vectors.r3.v">企业级；填 <code>.db</code> 路径走 <b>Milvus Lite</b>（零安装），填 <code>http://host:19530</code> 连服务器，也支持 Zilliz Cloud</td>
+          <td data-i18n="features.vectors.r3.e">视模式而定</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 一键重建 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.reindex.tag">一键重建</span>
+      <h2 data-i18n="features.reindex.title">换了 Embedding 模型？一键重建向量库</h2>
+      <p data-i18n="features.reindex.sub">向量集合与建库时的 Embedding 模型终身绑定，换模型后旧向量无法继续使用：</p>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div class="doc">
+        <p data-i18n="features.reindex.p1"><b>维度不同</b>（如 2048 维多模态模型 → 1024 维 <code>text-embedding</code>）：新向量写不进去，入库直接报 <code>Collection expecting embedding with dimension of 2048, got 1024</code>。<b>即使把文档全删光也没用</b> —— 空集合依然锁着旧维度；</p>
+      </div>
+      <div class="doc">
+        <p data-i18n="features.reindex.p2"><b>维度相同但模型不同</b>：不报错，但两个模型的向量空间互不相通，检索会静默变成噪声。</p>
+      </div>
+    </div>
+
+    <div class="doc reveal" style="margin-top:22px">
+      <h3 data-i18n="features.reindex.stepsTitle">正确做法：清空集合 + 全部文档重新嵌入，已做成页面上的一键操作</h3>
+      <div class="steps" style="margin-top:18px">
+        <div class="step">
+          <div class="step-n">1</div>
+          <p data-i18n="features.reindex.s1">「模型配置」页改好向量模型，点 <b>🔌 测试并探测维度</b></p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <p data-i18n="features.reindex.s2">检测到不兼容时<b>弹确认框</b>：旧模型 → 新模型、两边维度、涉及文档数、预计消耗配额 —— 你确认了才执行</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <p data-i18n="features.reindex.s3">后台流水线执行：<b>探针嵌入</b>（Key 不对在动数据前就失败）→ 删集合并按真实维度重建 → 重置文档行 → 逐篇重新解析/切分/嵌入，进度实时可见</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="margin:34px 0 16px;text-align:center" data-i18n="features.reindex.dpTitle">几个设计细节</h3>
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th style="width:200px" data-i18n="features.reindex.hPoint">设计点</th>
+          <th data-i18n="features.reindex.hBehavior">行为</th>
+        </tr>
+        <tr><td data-i18n="features.reindex.dp1.k">弹确认框，不全自动</td><td data-i18n="features.reindex.dp1.v">只是试模型也会点「测试连接」，全自动可能在你还没决定时给 9000 片段的知识库白烧配额</td></tr>
+        <tr><td data-i18n="features.reindex.dp2.k">限流自动退避</td><td data-i18n="features.reindex.dp2.v">429 / 限流 / 超时自动等待重试（60 秒起、最多 4 倍）；坏文件、Key 失效这类确定性错误立即失败并列出文件名</td></tr>
+        <tr><td data-i18n="features.reindex.dp3.k">断点续跑</td><td data-i18n="features.reindex.dp3.v">每 50 个片段一批；中断或重启后再点重试，已完成的文档和片段不重复嵌入、不重复耗配额</td></tr>
+        <tr><td data-i18n="features.reindex.dp4.k">模型签名</td><td data-i18n="features.reindex.dp4.v">配置里记录建库用的 <code>{provider, model, base_url, dim}</code>；只轮换 API Key 不触发重建</td></tr>
+        <tr><td data-i18n="features.reindex.dp5.k">空集合维度锁探测</td><td data-i18n="features.reindex.dp5.v">直接读现存集合锁定的维度，「文档全删了集合是空的却还报维度错」进页面就能看到提示</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 结构感知切分 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.chunk.tag">智能分词</span>
+      <h2 data-i18n="features.chunk.title">结构感知切分：检索得分 0.719 → 0.791</h2>
+      <p data-i18n="features.chunk.sub">默认策略。相比按字数硬切，它沿语义边界切分并保留标题上下文。以 595 字的示例知识库为例：</p>
+    </div>
+
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th style="width:220px" data-i18n="features.chunk.hCol"></th>
+          <th data-i18n="features.chunk.hFixed">固定窗口</th>
+          <th data-i18n="features.chunk.hSmart">结构感知</th>
+        </tr>
+        <tr>
+          <td data-i18n="features.chunk.r1.k">片段数</td>
+          <td data-i18n="features.chunk.r1.fixed">2</td>
+          <td data-i18n="features.chunk.r1.smart"><b>6</b></td>
+        </tr>
+        <tr>
+          <td data-i18n="features.chunk.r2.k">问题</td>
+          <td data-i18n="features.chunk.r2.fixed">四个章节混在一片；另一片从 Q3 中间开始，丢了章节上下文</td>
+          <td data-i18n="features.chunk.r2.smart">每章节独立成片，标题完整保留</td>
+        </tr>
+        <tr>
+          <td data-i18n="features.chunk.r3.k">问「保修期」Top-1 得分</td>
+          <td data-i18n="features.chunk.r3.fixed">0.719</td>
+          <td data-i18n="features.chunk.r3.smart"><b>0.791</b></td>
+        </tr>
+      </table>
+    </div>
+
+    <p class="note reveal" data-i18n="features.chunk.structs"><b>能识别的结构</b>：<code>【章节】</code> · Markdown <code>#</code>~<code>######</code>（含层级）· <code>第X章</code> · <code>Q:/A:</code> 问答对 · <code>## Sheet:</code>（Excel）· <code>## Page N</code>（PDF）。编号列表如「1. 整机保修期为 12 个月」不会被误判成标题。</p>
+
+    <div class="doc reveal" style="margin-top:22px">
+      <h3 data-i18n="features.chunk.uiTitle">在页面上调（RAG 设置 → 文本切分）</h3>
+      <ul>
+        <li data-i18n="features.chunk.ui1"><b>切分策略</b> —— 结构感知 / 固定窗口</li>
+        <li data-i18n="features.chunk.ui2"><b>标题前缀开关</b> —— 长章节被拆时每片带 <code>[技术规格]</code> 前缀</li>
+        <li data-i18n="features.chunk.ui3"><b>🔍 预览切分效果</b> —— 立刻看到片段数、长度分布、章节归属，不用真的入库、不耗 embedding 配额</li>
+      </ul>
+    </div>
+
+    <div class="tip reveal" style="margin-top:22px">
+      <span data-i18n="features.chunk.thresholdTitle"><b>为什么还需要一条 0.76 的相关性分界线</b></span>
+      <p style="margin:8px 0 0" data-i18n="features.chunk.thresholdBody">中文 embedding 即使完全无关也有 <b>0.65 左右</b>的相似度；而 <code>similarity_threshold</code> 必须保持低值（0.5），否则「登录页」这类短查询会什么都检索不到。实测本站知识库：站内问题分数 0.813~0.905，站外问题 0.649~0.711，中间间隔 +0.102，于是用 <code>relevance_threshold = 0.76</code> 区分「检索到了」和「检索到了答案」。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 回答策略 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="features.strategy.tag">回答策略</span>
+      <h2 data-i18n="features.strategy.title">严格 RAG，还是允许自主回答</h2>
+      <p data-i18n="features.strategy.sub">「RAG 设置 → 回答策略」的开关，默认<b>关闭</b>（严格 RAG）。</p>
+    </div>
+
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th style="width:220px" data-i18n="features.strategy.hItem"></th>
+          <th data-i18n="features.strategy.hOff">关闭（默认）</th>
+          <th data-i18n="features.strategy.hOn">开启</th>
+        </tr>
+        <tr>
+          <td data-i18n="features.strategy.r1.k">知识库<b>有</b>相关内容</td>
+          <td data-i18n="features.strategy.r1.off">依据资料回答</td>
+          <td data-i18n="features.strategy.r1.on">依据资料回答，资料不足时可补全</td>
+        </tr>
+        <tr>
+          <td data-i18n="features.strategy.r2.k">知识库<b>没有</b>相关内容</td>
+          <td data-i18n="features.strategy.r2.off">「抱歉，知识库中没有相关信息」</td>
+          <td data-i18n="features.strategy.r2.on">用模型自身知识回答</td>
+        </tr>
+        <tr>
+          <td data-i18n="features.strategy.r3.k">可追溯性</td>
+          <td data-i18n="features.strategy.r3.off">✅ 每句都能追溯到你的文档</td>
+          <td data-i18n="features.strategy.r3.on">❌ 用户分不清哪句来自资料</td>
+        </tr>
+        <tr>
+          <td data-i18n="features.strategy.r4.k">适用场景</td>
+          <td data-i18n="features.strategy.r4.off">价格、政策、承诺等不能出错的场景</td>
+          <td data-i18n="features.strategy.r4.on">通用问答、技术咨询</td>
+        </tr>
+      </table>
+    </div>
+
+    <p class="note reveal" style="margin-top:20px" data-i18n="features.strategy.example"><b>实测（问「珠穆朗玛峰的海拔」）</b>：关闭时回「抱歉，知识库中没有相关信息」；开启时答出「8848.86 米，2020 年 12 月中尼共同宣布」。<b>开启后站内问题不受影响</b>，知识库有的内容照样优先依据资料回答。</p>
+  </div>
+</section>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="quickstart.html"><span data-i18n="nav.start">快速开始</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

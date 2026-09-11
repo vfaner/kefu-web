@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- 后台页：不进搜索引擎、不进 sitemap。真正的门在服务器上
+     （Nginx auth_basic，见同目录 nginx-auth.example.conf），
+     noindex 只是少留痕迹。GitHub Pages 上加不了 auth_basic，所以
+     deploy.yml 发布前直接删掉 admin/，本页另有域名锁兜底（见下方脚本）。 -->
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#4f46e5" />
+<title>后台 · 赞助与友链管理 — 智能客服系统</title>
+
+<!-- ─── 域名锁（第二道防线）────────────────────────────────────
+     只有正式域名（和本机维护场景）才显示后台；别的域名（GitHub Pages、
+     被镜像、IP 直连）一律显示 404 提示。
+     注意：这是纯前端检查，curl / 禁用 JS / 直接读仓库源码都能绕过，
+     它不是安全边界 —— GitHub Pages 的真正防线是 deploy.yml 发布前
+     直接删掉 admin/；正式域名的真正防线是 Nginx auth_basic。
+     本页本来就不含秘密、也没有写入能力，这层只是「不把入口露在别的域名上」。
+     file:// 双击打开时 hostname 为空，放行，方便本地直接维护。 -->
+<script>
+(function () {
+  var allow = {
+    'kefu.qqmu.com': 1,
+    'www.kefu.qqmu.com': 1,
+    'localhost': 1,
+    '127.0.0.1': 1
+  };
+  var h = location.hostname || '';   // file:// 下 hostname 是 ''
+  if (h !== '' && !allow[h]) {
+    document.documentElement.setAttribute('data-admin-locked', '1');
+    document.title = '404 · 页面不存在';
+  }
+})();
+</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+/* 后台专用样式，不进访客的 css/style.css —— 这个页面只有守门通过后才加载。
+   颜色全部走变量，深色模式自动生效。--ok/--warn/--bad 主站没定义，这里自带。 */
+body {
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+[data-theme="dark"] body {
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+}
+
+.admin-top {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0; font-size: 14px;
+}
+.admin-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-top a { color: var(--ink-mute); font-weight: 600; }
+.admin-top a:hover { color: var(--brand); }
+.admin-badge {
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: var(--ok); border: 1px solid var(--ok);
+  padding: 3px 10px; border-radius: 999px;
+}
+.admin-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.admin-head { margin: 44px 0 26px; }
+.admin-head .sec-tag {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  letter-spacing: .14em; color: var(--brand); margin-bottom: 10px;
+}
+.admin-head h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: -.02em; }
+.admin-head p { margin: 0; color: var(--ink-mute); font-size: 14.5px; line-height: 1.7; }
+
+.admin-stats {
+  display: flex; gap: 12px; margin: 22px 0 26px; flex-wrap: wrap;
+}
+.admin-stat {
+  background: var(--bg-soft); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 12px 20px;
+}
+.admin-stat b { font-size: 22px; font-weight: 800; color: var(--brand); }
+.admin-stat span { margin-left: 8px; font-size: 13px; color: var(--ink-mute); }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+table.editor { width: 100%; border-collapse: collapse; min-width: 760px; }
+table.editor th {
+  text-align: left; font-size: 12.5px; font-weight: 700; color: var(--ink-mute);
+  padding: 12px 14px; border-bottom: 1px solid var(--line);
+  background: var(--bg-soft); white-space: nowrap;
+}
+table.editor td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.editor tr:last-child td { border-bottom: 0; }
+table.editor input {
+  width: 100%; box-sizing: border-box;
+  padding: 8px 10px; font-size: 14px; font-family: inherit;
+  color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color .15s;
+}
+table.editor input:focus { outline: none; border-color: var(--brand); }
+table.editor input.masked-flash { border-color: var(--ok); }
+table.editor .col-name   { min-width: 110px; }
+table.editor .col-amount { width: 96px; }
+table.editor .col-email  { min-width: 170px; }
+table.editor .col-site   { min-width: 170px; }
+table.editor .col-date   { width: 150px; }
+table.editor .col-del    { width: 56px; text-align: center; }
+.row-del {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--line); background: none;
+  color: var(--ink-mute); font-size: 15px; line-height: 1;
+  cursor: pointer; transition: all .15s;
+}
+.row-del:hover { color: var(--bad); border-color: var(--bad); }
+
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 26px; }
+
+.warn-box {
+  display: none; margin-bottom: 18px;
+  border: 1px solid var(--warn); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warn) 8%, var(--bg));
+  padding: 12px 16px; font-size: 13.5px; line-height: 1.8; color: var(--ink-soft);
+}
+.warn-box.show { display: block; }
+.warn-box b { color: var(--warn); }
+
+.out-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 26px 0 10px; flex-wrap: wrap;
+}
+.out-head h2 { margin: 0; font-size: 17px; }
+.out-head .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+textarea.out {
+  width: 100%; box-sizing: border-box; min-height: 260px;
+  padding: 14px 16px; font-family: var(--mono); font-size: 12.8px;
+  line-height: 1.65; color: var(--ink);
+  background: var(--bg-soft); border: 1px solid var(--line);
+  border-radius: var(--radius); resize: vertical;
+}
+.foot-note { margin: 26px 0 60px; }
+.admin-sep {
+  border: 0; border-top: 1px solid var(--line);
+  margin: 52px 0 0;
+}
+table.editor .col-show { width: 62px; text-align: center; }
+table.editor td.col-show { text-align: center; }
+table.editor .col-show input[type="checkbox"] {
+  width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer;
+}
+
+/* 域名锁生效时：藏掉后台全部内容，只显示 404 卡片。
+   规则在 <head> 里就就位，正文还没解析完也不会闪出编辑器。 */
+#lockMsg { display: none; }
+html[data-admin-locked] .admin-top,
+html[data-admin-locked] .admin-wrap { display: none !important; }
+html[data-admin-locked] #lockMsg {
+  display: flex; min-height: 100vh;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center;
+}
+#lockMsg .lock-code { font-size: 64px; font-weight: 800; color: var(--brand); line-height: 1; }
+#lockMsg h1 { font-size: 22px; margin: 8px 0 0; }
+#lockMsg p { margin: 0; color: var(--ink-mute); font-size: 14.5px; line-height: 1.8; max-width: 520px; }
+#lockMsg a { color: var(--brand); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 非白名单域名时，head 里的脚本把 <html> 标成 data-admin-locked，
+     这里显示；白名单域名下 display:none。 -->
+<div id="lockMsg">
+  <div class="lock-code">404</div>
+  <h1>页面不存在</h1>
+  <p>后台仅在正式域名 <a href="https://kefu.qqmu.com/admin/" rel="noopener">https://kefu.qqmu.com/admin/</a> 开放。<br />
+     如果是站长在维护：可以直接双击本地的 admin/index.html（file:// 放行），
+     或在服务器上用 <a href="https://kefu.qqmu.com/">kefu.qqmu.com</a> 访问。</p>
+</div>
+
+<div class="admin-top">
+  <div class="wrap">
+    <a href="../index.html">← 返回网站</a>
+    <span class="admin-badge">后台 · 受密码保护</span>
+  </div>
+</div>
+
+<div class="admin-wrap">
+  <div class="admin-head">
+    <div class="sec-tag">ADMIN</div>
+    <h1>赞助名单管理</h1>
+    <p>
+      在这里增删改，下面会实时生成 <code>js/sponsors.js</code> 的完整内容 ——
+      点「下载」拿到文件，替换服务器上的同名文件即生效（纯静态站没有数据库，这一步就是「保存」）。
+      完整邮箱只存在于你自己的浏览器里，离开焦点时会自动脱敏，写进文件的永远是打码后的值。
+    </p>
+  </div>
+
+  <div class="admin-stats">
+    <div class="admin-stat"><b id="statCount">0</b><span>位赞助者</span></div>
+    <div class="admin-stat"><b id="statTotal">0</b><span>元累计金额</span></div>
+  </div>
+
+  <div class="warn-box" id="warnBox"></div>
+
+  <div class="table-scroll">
+    <table class="editor">
+      <thead>
+        <tr>
+          <th class="col-name">昵称 *</th>
+          <th class="col-amount">金额(元)</th>
+          <th class="col-email">邮箱（自动脱敏）</th>
+          <th class="col-site">主页（可空）</th>
+          <th class="col-date">日期</th>
+          <th class="col-del"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="admin-actions">
+    <button class="btn btn-ghost btn-sm" id="addRow" type="button">＋ 添加一行</button>
+    <button class="btn btn-ghost btn-sm" id="reload" type="button">↺ 放弃修改，重新载入</button>
+  </div>
+
+  <div class="out-head">
+    <h2>生成的 js/sponsors.js</h2>
+    <div class="btns">
+      <button class="btn btn-primary btn-sm" id="copyBtn" type="button">复制全部内容</button>
+      <button class="btn btn-ghost btn-sm" id="dlBtn" type="button">下载 sponsors.js</button>
+    </div>
+  </div>
+  <textarea class="out" id="out" readonly spellcheck="false"></textarea>
+
+  <div class="tip foot-note">
+    <b>上线步骤：</b>下载（或复制）生成内容 → 替换项目里的 <code>js/sponsors.js</code> →
+    部署上线。替换前可以跑一遍 <code>./check.sh</code>，自检会拦未脱敏的邮箱。
+    名单顺序不用管，赞助页会自动按日期倒序显示。
+  </div>
+
+  <hr class="admin-sep" />
+
+  <div class="admin-head" style="margin-top:10px">
+    <div class="sec-tag">FRIEND LINKS</div>
+    <h1 style="font-size:24px">友情链接管理</h1>
+    <p>
+      管理首页底部的友情链接区块，生成 <code>js/friends.js</code>。
+      「显示」取消勾选等于临时下线（记录还在，首页不渲染）；图标地址可空，
+      可填对方站点的 favicon 地址，或把图标放到 <code>assets/friends/</code> 后填站内路径。
+      首页只有在至少一条「显示中」的链接时才会出现这个区块。
+    </p>
+  </div>
+
+  <div class="admin-stats">
+    <div class="admin-stat"><b id="fStatCount">0</b><span>条链接（显示中 <b id="fStatVisible">0</b>）</span></div>
+  </div>
+
+  <div class="warn-box" id="fWarnBox"></div>
+
+  <div class="table-scroll">
+    <table class="editor">
+      <thead>
+        <tr>
+          <th class="col-name">网站名 *</th>
+          <th>图标地址（可空）</th>
+          <th class="col-site">网站链接 *</th>
+          <th>网站描述</th>
+          <th class="col-show">显示</th>
+          <th class="col-del"></th>
+        </tr>
+      </thead>
+      <tbody id="fRows"></tbody>
+    </table>
+  </div>
+
+  <div class="admin-actions">
+    <button class="btn btn-ghost btn-sm" id="fAddRow" type="button">＋ 添加一行</button>
+  </div>
+
+  <div class="out-head">
+    <h2>生成的 js/friends.js</h2>
+    <div class="btns">
+      <button class="btn btn-primary btn-sm" id="fCopyBtn" type="button">复制全部内容</button>
+      <button class="btn btn-ghost btn-sm" id="fDlBtn" type="button">下载 friends.js</button>
+    </div>
+  </div>
+  <textarea class="out" id="fOut" readonly spellcheck="false" style="min-height:200px"></textarea>
+
+  <div class="tip foot-note">
+    <b>上线步骤：</b>下载后替换 <code>js/friends.js</code> → 部署上线。
+    链接只允许 http/https，<code>javascript:</code> 之类的协议写进去也不会被渲染。
+    顺序就是数组顺序，首页不会自动重排。
+  </div>
+</div>
+
+<!-- 读的是和线上同一份数据文件；file:// 双击打开本页也能读到（普通 script 不受同源限制） -->
+<script src="../js/sponsors.js"></script>
+<script src="../js/friends.js"></script>
+<script>
+(function () {
+  'use strict';
+  // 域名锁生效时整个后台不初始化（内容也已被 CSS 隐藏）
+  if (document.documentElement.getAttribute('data-admin-locked') === '1') return;
+  var $ = function (s) { return document.querySelector(s); };
+
+  var rowsEl = $('#rows'), outEl = $('#out'), warnEl = $('#warnBox');
+  var data = (window.SPONSORS && window.SPONSORS.slice()) || [];
+
+  function today() {
+    var d = new Date(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  /* 邮箱脱敏：zhangsan@qq.com → z***@qq.com
+     规则和 check.sh 认的格式一致：首字符 + *** + @域名 */
+  function maskEmail(v) {
+    v = v.trim();
+    var m = /^([^*@\s]+)@([^*@\s]+)$/.exec(v);
+    if (!m) return v;                       // 已经脱敏过（带 *）或不是邮箱，原样返回
+    return m[1].charAt(0) + '***@' + m[2];
+  }
+
+  function addRow(r) {
+    r = r || {};
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input data-f="name" placeholder="张**"></td>' +
+      '<td><input data-f="amount" type="number" min="0" step="1" placeholder="100"></td>' +
+      '<td><input data-f="email" placeholder="z***@qq.com" inputmode="email"></td>' +
+      '<td><input data-f="site" placeholder="https://example.com" inputmode="url"></td>' +
+      '<td><input data-f="date" type="date"></td>' +
+      '<td class="col-del"><button type="button" class="row-del" title="删除此行" aria-label="删除此行">✕</button></td>';
+    tr.querySelector('[data-f=name]').value   = r.name   || '';
+    tr.querySelector('[data-f=amount]').value = r.amount != null ? r.amount : '';
+    tr.querySelector('[data-f=email]').value  = r.email  || '';
+    tr.querySelector('[data-f=site]').value   = r.site   || '';
+    tr.querySelector('[data-f=date]').value   = r.date   || today();
+    rowsEl.appendChild(tr);
+  }
+
+  function collect() {
+    return Array.prototype.map.call(rowsEl.querySelectorAll('tr'), function (tr) {
+      var o = {};
+      tr.querySelectorAll('input').forEach(function (inp) { o[inp.dataset.f] = inp.value.trim(); });
+      return o;
+    });
+  }
+
+  function validate(list) {
+    var warns = [];
+    list.forEach(function (r, i) {
+      var n = i + 1;
+      var empty = !r.name && !r.amount && !r.email && !r.site;
+      if (empty) { warns.push('第 ' + n + ' 行是空的，生成时会自动跳过'); return; }
+      if (!r.name) warns.push('第 ' + n + ' 行没填昵称');
+      if (r.amount && !/^\d+(\.\d+)?$/.test(r.amount)) warns.push('第 ' + n + ' 行金额不是数字：「' + r.amount + '」');
+      if (r.email && r.email.indexOf('*') === -1 && r.email.indexOf('@') !== -1)
+        warns.push('第 ' + n + ' 行邮箱看起来没脱敏：「' + r.email + '」');
+      if (r.date && !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) warns.push('第 ' + n + ' 行日期不是 YYYY-MM-DD');
+    });
+    return warns;
+  }
+
+  function generate() {
+    var list = collect();
+
+    // 邮箱输入框失焦后自动脱敏；生成时再兜底一遍
+    list.forEach(function (r) { if (r.email) r.email = maskEmail(r.email); });
+
+    var warns = validate(list);
+    warnEl.classList.toggle('show', warns.length > 0);
+    warnEl.innerHTML = warns.length ? '<b>⚠ 有 ' + warns.length + ' 处要检查：</b><br>' + warns.join('<br>') : '';
+
+    var kept = list.filter(function (r) { return r.name || r.amount || r.email || r.site; });
+    var count = kept.length;
+    var total = kept.reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
+    $('#statCount').textContent = count;
+    $('#statTotal').textContent = total;
+
+    var lines = kept.map(function (r) {
+      var amount = parseFloat(r.amount) || 0;
+      var seg = [
+        "name: " + JSON.stringify(r.name || ''),
+        "amount: " + amount,
+        "email: " + JSON.stringify(r.email || '')
+      ];
+      if (r.site) seg.push("site: " + JSON.stringify(r.site));
+      seg.push("date: " + JSON.stringify(r.date || ''));
+      return '  { ' + seg.join(', ') + ' }';
+    });
+
+    var now = new Date();
+    var stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') +
+                '-' + String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+    outEl.value =
+      '/* 赞助名单数据 —— 由 admin 后台管理页生成于 ' + stamp + '\n' +
+      ' * 纯静态数据，donate.html 直接读取本文件渲染；请替换服务器同名文件后生效。\n' +
+      ' * 邮箱必须是脱敏形式（z***@qq.com），完整邮箱不要写进这个文件——它是公开可下载的。\n' +
+      ' * site 只接受 http(s)，渲染为 rel="sponsored nofollow noopener" 的外链。\n' +
+      ' * 排序不用管，赞助页会自动按 date 倒序。 */\n' +
+      'window.SPONSORS = [\n' + (lines.join(',\n') || '') + (lines.length ? '\n' : '') + '];\n';
+  }
+
+  /* ─── 事件 ─── */
+  rowsEl.addEventListener('input', generate);
+  rowsEl.addEventListener('change', generate);  // date/number 控件在某些浏览器走 change
+  rowsEl.addEventListener('click', function (e) {
+    if (e.target.classList.contains('row-del')) {
+      e.target.closest('tr').remove();
+      generate();
+    }
+  });
+  rowsEl.addEventListener('blur', function (e) {
+    // 邮箱框离开焦点时自动脱敏，闪一下绿框告诉用户「我帮你改了」
+    if (e.target.dataset.f === 'email') {
+      var masked = maskEmail(e.target.value);
+      if (masked !== e.target.value.trim()) {
+        e.target.value = masked;
+        e.target.classList.add('masked-flash');
+        setTimeout(function () { e.target.classList.remove('masked-flash'); }, 900);
+        generate();
+      }
+    }
+  }, true);
+
+  $('#addRow').addEventListener('click', function () { addRow(); generate(); });
+  $('#reload').addEventListener('click', function () { location.reload(); });
+
+  function copyText(text, btn) {
+    var done = function () {
+      var old = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done);
+    else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  $('#copyBtn').addEventListener('click', function () { copyText(outEl.value, this); });
+
+  $('#dlBtn').addEventListener('click', function () {
+    var blob = new Blob([outEl.value], { type: 'text/javascript;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sponsors.js';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ─── 初始化 ─── */
+  if (!data.length) {
+    warnEl.classList.add('show');
+    warnEl.innerHTML = '<b>提示：</b>当前没读到名单数据（js/sponsors.js 为空或缺失），从空名单开始编辑即可。';
+  }
+  data.forEach(addRow);
+  if (!data.length) addRow();
+  generate();
+})();
+</script>
+
+<script>
+/* ─── 友情链接管理（生成 js/friends.js）─── 独立一段，和赞助名单互不干扰 */
+(function () {
+  'use strict';
+  // 域名锁生效时整个后台不初始化（内容也已被 CSS 隐藏）
+  if (document.documentElement.getAttribute('data-admin-locked') === '1') return;
+  var $ = function (s) { return document.querySelector(s); };
+
+  var rowsEl = $('#fRows'), outEl = $('#fOut'), warnEl = $('#fWarnBox');
+  var data = (window.FRIENDS && window.FRIENDS.slice()) || [];
+
+  // 和 js/main.js 渲染端同一道规则：只放行 http(s)，漏协议补 https；
+  // 图标允许站内路径（assets/friends/、images/ 开头或根路径 /）
+  function normUrl(v, allowSiteRelative) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (allowSiteRelative && /^(assets\/friends\/|images\/|\/)/.test(v)) return v;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+    try {
+      var u = new URL(v);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+    } catch (_) { return ''; }
+  }
+
+  function addRow(r) {
+    r = r || {};
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input data-f="name" placeholder="沐编程"></td>' +
+      '<td><input data-f="icon" placeholder="https://…/favicon.ico 或 assets/friends/x.png"></td>' +
+      '<td><input data-f="url" placeholder="https://www.qqmu.com" inputmode="url"></td>' +
+      '<td><input data-f="desc" placeholder="一句话介绍这个站点"></td>' +
+      '<td class="col-show"><input type="checkbox" data-f="visible" checked></td>' +
+      '<td class="col-del"><button type="button" class="row-del" title="删除此行" aria-label="删除此行">✕</button></td>';
+    tr.querySelector('[data-f=name]').value = r.name || '';
+    tr.querySelector('[data-f=icon]').value = r.icon || '';
+    tr.querySelector('[data-f=url]').value  = r.url  || '';
+    tr.querySelector('[data-f=desc]').value = r.desc || '';
+    tr.querySelector('[data-f=visible]').checked = r.visible !== false;
+    rowsEl.appendChild(tr);
+  }
+
+  function collect() {
+    return Array.prototype.map.call(rowsEl.querySelectorAll('tr'), function (tr) {
+      var o = {};
+      tr.querySelectorAll('input[data-f]').forEach(function (inp) {
+        o[inp.dataset.f] = inp.type === 'checkbox' ? inp.checked : inp.value.trim();
+      });
+      return o;
+    });
+  }
+
+  function generate() {
+    var list = collect();
+    var warns = [];
+
+    list.forEach(function (r, i) {
+      var n = i + 1;
+      var empty = !r.name && !r.url && !r.icon && !r.desc;
+      if (empty) return;  // 空行直接跳过，不警告
+      if (!r.name) warns.push('第 ' + n + ' 行没填网站名');
+      if (!r.url) warns.push('第 ' + n + ' 行没填网站链接');
+      else if (!normUrl(r.url)) warns.push('第 ' + n + ' 行链接不是合法的 http(s) 地址：「' + r.url + '」');
+      if (r.icon && !normUrl(r.icon, true))
+        warns.push('第 ' + n + ' 行图标地址不合法（http(s) 地址或 assets/friends/、images/ 开头的站内路径）：「' + r.icon + '」');
+    });
+    warnEl.classList.toggle('show', warns.length > 0);
+    warnEl.innerHTML = warns.length ? '<b>⚠ 有 ' + warns.length + ' 处要检查：</b><br>' + warns.join('<br>') : '';
+
+    var kept = list.filter(function (r) { return r.name || r.url || r.icon || r.desc; });
+    var visibleCount = kept.filter(function (r) { return r.visible && r.name && normUrl(r.url); }).length;
+    $('#fStatCount').textContent = kept.length;
+    $('#fStatVisible').textContent = visibleCount;
+
+    var lines = kept.map(function (r) {
+      var seg = ["name: " + JSON.stringify(r.name || '')];
+      if (r.icon) seg.push("icon: " + JSON.stringify(normUrl(r.icon, true)));
+      seg.push("url: " + JSON.stringify(normUrl(r.url) || r.url));
+      if (r.desc) seg.push("desc: " + JSON.stringify(r.desc));
+      seg.push("visible: " + (r.visible ? 'true' : 'false'));
+      return '  { ' + seg.join(', ') + ' }';
+    });
+
+    var now = new Date();
+    var stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') +
+                '-' + String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+    outEl.value =
+      '/* 友情链接数据 —— 由 admin 后台管理页生成于 ' + stamp + '\n' +
+      ' * 只在首页底部展示；无可见记录时整个区块不渲染。\n' +
+      ' * url/icon 只接受 http(s)（图标另允许 assets/friends/、images/ 开头的站内路径）；\n' +
+      ' * visible:false 等于临时下线；顺序就是数组顺序。 */\n' +
+      'window.FRIENDS = [\n' + (lines.join(',\n') || '') + (lines.length ? '\n' : '') + '];\n';
+  }
+
+  rowsEl.addEventListener('input', generate);
+  rowsEl.addEventListener('change', generate);
+  rowsEl.addEventListener('click', function (e) {
+    if (e.target.classList.contains('row-del')) {
+      e.target.closest('tr').remove();
+      generate();
+    }
+  });
+  $('#fAddRow').addEventListener('click', function () { addRow(); generate(); });
+
+  function copyText(text, btn) {
+    var done = function () {
+      var old = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done);
+    else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  }
+  $('#fCopyBtn').addEventListener('click', function () { copyText(outEl.value, this); });
+  $('#fDlBtn').addEventListener('click', function () {
+    var blob = new Blob([outEl.value], { type: 'text/javascript;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'friends.js';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  if (!data.length) {
+    warnEl.classList.add('show');
+    warnEl.innerHTML = '<b>提示：</b>当前没有友链数据（js/friends.js 为空或缺失），从空表格开始添加即可。';
+  }
+  data.forEach(addRow);
+  if (!data.length) addRow();
+  generate();
+})();
+</script>
+</body>
+</html>

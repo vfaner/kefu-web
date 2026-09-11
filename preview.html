@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>效果预览 · 11 张后台界面截图 | 智能客服系统</title>
+<meta name="description" content="登录鉴权、系统概览、模型配置、RAG 设置、向量库、知识文档、客服信息、聊天预览、嵌入指南、实际效果——逐个界面截图讲解。" />
+<meta name="keywords" content="智能客服截图,后台界面,模型配置,RAG 设置,向量库配置,知识文档,聊天预览,嵌入指南" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./preview.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="效果预览 · 智能客服系统" />
+<meta property="og:description" content="11 个后台界面截图，每个界面都在解决一个具体问题。" />
+<meta property="og:image" content="assets/ai_kefu_gailan.png" />
+<meta property="og:url" content="./preview.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "效果预览", "item": "./preview.html" }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="preview">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" class="active" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.preview">效果预览</b>
+    </nav>
+  </div>
+</div>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="preview.tag">效果预览</span>
+      <h1 data-i18n="preview.title">每个界面都在解决一个具体问题</h1>
+      <p data-i18n="preview.sub">点击标签切换查看</p>
+    </div>
+
+    <div class="tabs reveal" id="tabs" role="tablist">
+      <button class="tab active" role="tab" aria-selected="true" data-p="p9" data-i18n="preview.tabs.t9">🔐 登录授权</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p10" data-i18n="preview.tabs.t10">📊 系统概览</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p1" data-i18n="preview.tabs.t1">🤖 模型配置</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p2" data-i18n="preview.tabs.t2">🔍 RAG 设置</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p3" data-i18n="preview.tabs.t3">🧠 向量库</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p8" data-i18n="preview.tabs.t8">📄 知识文档</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p4" data-i18n="preview.tabs.t4">💬 客服信息</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p11" data-i18n="preview.tabs.t11">👤 用户信息</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p5" data-i18n="preview.tabs.t5">🪟 聊天预览</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p6" data-i18n="preview.tabs.t6">🌐 嵌入指南</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p7" data-i18n="preview.tabs.t7">✨ 实际效果</button>
+    </div>
+
+    <div class="panel active" id="p9">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p9.title">进后台先登录</h2>
+          <p data-i18n="preview.p9.desc">访问 <code>/admin/</code> 下的任何页面都会先跳到登录页，登录后自动跳回你原本要去的地址。</p>
+          <ul>
+            <li data-i18n="preview.p9.i1">默认账号 <code>admin</code> / <code>123456</code>，<strong>首次启动自动创建</strong></li>
+            <li data-i18n="preview.p9.i2">登录页本身支持<strong>中 / 繁 / 日 / 英</strong>切换</li>
+            <li data-i18n="preview.p9.i3">仍在用默认密码时，后台顶部<strong>常驻提醒横幅</strong></li>
+            <li data-i18n="preview.p9.i4">已做<strong>开放重定向防护</strong>，<code>?next=</code> 只认站内地址</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_login.webp" type="image/webp" />
+          <img src="assets/ai_kefu_login.jpg" alt="管理后台登录页" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p10">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p10.title">一眼看清系统状态</h2>
+          <p data-i18n="preview.p10.desc">当前模型、向量库、文档数全在首屏，还附了一份四步快速开始指引。</p>
+          <ul>
+            <li data-i18n="preview.p10.i1">没配好的地方会<strong>直接给出黄色横幅和跳转</strong></li>
+            <li data-i18n="preview.p10.i2">首次进入点<strong>「🚀 一键初始化」</strong>建表建目录写默认配置</li>
+            <li data-i18n="preview.p10.i3">后端状态每 <strong>15 秒自检</strong>，离线时悬停可看完整错误</li>
+            <li data-i18n="preview.p10.i4">桌面端<strong>侧栏和顶栏固定</strong>，只有内容区滚动</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_gailan.webp" type="image/webp" />
+          <img src="assets/ai_kefu_gailan.png" alt="系统概览界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p1">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p1.title">选厂商就自动填好</h2>
+          <p data-i18n="preview.p1.desc">15 项厂商预设，选中后 Base URL 和默认模型自动填充，协议下拉按该厂商实际支持的协议动态生成。</p>
+          <ul>
+            <li data-i18n="preview.p1.i1">填完 Key 点<strong>「测试连接」</strong>，直接看到模型真实回复</li>
+            <li data-i18n="preview.p1.i2">点<strong>「🔄」</strong>调厂商接口，拉取你账号能用的模型列表</li>
+            <li data-i18n="preview.p1.i3">向量模型可<strong>一键复用</strong>对话模型的 Key 和地址</li>
+            <li data-i18n="preview.p1.i4"><strong>自动探测维度</strong>并同步到向量库配置</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_model.webp" type="image/webp" />
+          <img src="assets/ai_kefu_model.png" alt="模型配置界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p2.title">参数不用猜，能预览</h2>
+          <p data-i18n="preview.p2.desc">Top-K、相似度阈值、切分策略都在这里。关键是那个「🔍 预览切分效果」按钮。</p>
+          <ul>
+            <li data-i18n="preview.p2.i1">选文档或粘贴文本，<strong>立刻看到切成多少片</strong></li>
+            <li data-i18n="preview.p2.i2">显示每片长度分布和<strong>章节归属</strong></li>
+            <li data-i18n="preview.p2.i3">不用真的入库，<strong>不消耗 embedding 配额</strong></li>
+            <li data-i18n="preview.p2.i4">回答策略开关：严格 RAG / 允许自主回答</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_rag.webp" type="image/webp" />
+          <img src="assets/ai_kefu_rag.png" alt="RAG 设置界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p3.title">三选一，只显示相关字段</h2>
+          <p data-i18n="preview.p3.desc">选中哪个向量库就只显示它需要的参数，不会让你对着一堆无关配置发愁。</p>
+          <ul>
+            <li data-i18n="preview.p3.i1"><strong>Chroma</strong> — 本地文件持久化，零部署</li>
+            <li data-i18n="preview.p3.i2"><strong>Qdrant</strong> — Rust 实现，生产级</li>
+            <li data-i18n="preview.p3.i3"><strong>Milvus</strong> — 填 <code>.db</code> 路径即用 Lite 模式，无需 etcd/minio</li>
+            <li data-i18n="preview.p3.i4">维度不匹配时页面会<strong>自动同步修正</strong></li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_xl.webp" type="image/webp" />
+          <img src="assets/ai_kefu_xl.png" alt="向量库配置界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p8">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p8.title">拖进去，剩下自动做</h2>
+          <p data-i18n="preview.p8.desc">支持 txt / md / docx / xlsx / pdf，单文件默认上限 20MB，上传后自动解析入库。</p>
+          <ul>
+            <li data-i18n="preview.p8.i1">拖拽上传，<strong>实时显示入库进度</strong>和分片数</li>
+            <li data-i18n="preview.p8.i2">遇厂商配额限制会<strong>自动降批、退避重试</strong></li>
+            <li data-i18n="preview.p8.i3">中断后进度保留，再点「入库」<strong>从上次位置继续</strong></li>
+            <li data-i18n="preview.p8.i4">状态标记为<strong>就绪</strong>才会进入检索</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_doc.webp" type="image/webp" />
+          <img src="assets/ai_kefu_doc.png" alt="知识文档管理界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p4">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p4.title">改一次，所有站点生效</h2>
+          <p data-i18n="preview.p4.desc">名称、头像、欢迎语、联系方式在这里配置。</p>
+          <ul>
+            <li data-i18n="preview.p4.i1">所有已嵌入的组件<strong>启动时自动来读</strong>这份配置</li>
+            <li data-i18n="preview.p4.i2">不用去改每个站点的嵌入代码</li>
+            <li data-i18n="preview.p4.i3">头像支持图片 URL，<strong>加载失败自动退回首字</strong></li>
+            <li data-i18n="preview.p4.i4">联系方式会显示在客服窗口头部</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_config.webp" type="image/webp" />
+          <img src="assets/ai_kefu_config.png" alt="客服信息配置界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p11">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p11.title">账号资料和密码</h2>
+          <p data-i18n="preview.p11.desc">设计上就是<strong>单账号</strong>，不做多用户管理 —— 两张卡片，改资料和改密码。</p>
+          <ul>
+            <li data-i18n="preview.p11.i1">用户名 / 昵称 / 邮箱，用户名 3~32 字符且不含空格</li>
+            <li data-i18n="preview.p11.i2">改密码<strong>立即让其他所有设备下线</strong>，当前设备不受影响</li>
+            <li data-i18n="preview.p11.i3">改用户名<strong>不会踢任何设备</strong> —— token 认的是数字 id</li>
+            <li data-i18n="preview.p11.i4">忘了密码可以跑 <code>reset_admin_password.py</code> 重置</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_admin.webp" type="image/webp" />
+          <img src="assets/ai_kefu_admin.png" alt="用户信息界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p5">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p5.title">后台里直接测</h2>
+          <p data-i18n="preview.p5.desc">配完不用切页面，就在管理后台里提问验证效果。</p>
+          <ul>
+            <li data-i18n="preview.p5.i1">用 iframe 内嵌<strong>真实组件</strong>，与线上表现一致</li>
+            <li data-i18n="preview.p5.i2">Markdown 正常渲染：<strong>加粗、列表、代码块</strong></li>
+            <li data-i18n="preview.p5.i3">文章链接是<strong>可点击的超链接</strong></li>
+            <li data-i18n="preview.p5.i4">SSE 流式输出，逐字显示</li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_view.webp" type="image/webp" />
+          <img src="assets/ai_kefu_view.png" alt="聊天预览界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p6">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p6.title">三种方式，一键复制</h2>
+          <p data-i18n="preview.p6.desc">不管你的站点是什么技术栈，总有一种能接。</p>
+          <ul>
+            <li data-i18n="preview.p6.i1"><strong>&lt;script&gt; 标签</strong> — 两行代码，最简单</li>
+            <li data-i18n="preview.p6.i2"><strong>iframe</strong> — 完全隔离，样式互不影响</li>
+            <li data-i18n="preview.p6.i3"><strong>小程序 web-view</strong> — 微信/支付宝/抖音</li>
+            <li data-i18n="preview.p6.i4">代码里的域名会<strong>自动替换成你的实际地址</strong></li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_jieru.webp" type="image/webp" />
+          <img src="assets/ai_kefu_jieru.png" alt="嵌入指南界面" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+
+    <div class="panel" id="p7">
+      <div class="panel-box">
+        <div class="panel-txt">
+          <h2 data-i18n="preview.p7.title">装到网站上是这样</h2>
+          <p data-i18n="preview.p7.desc">右下角一个浮动按钮，点开就是聊天窗口。</p>
+          <ul>
+            <li data-i18n="preview.p7.i1">浮动按钮位置<strong>可选左右</strong></li>
+            <li data-i18n="preview.p7.i2">主题色可配，<strong>适配你的品牌</strong></li>
+            <li data-i18n="preview.p7.i3">支持在聊天窗口里<strong>直接上传文件</strong></li>
+            <li data-i18n="preview.p7.i4">PC / 平板 / 手机<strong>响应式适配</strong></li>
+          </ul>
+        </div>
+        <picture class="panel-img">
+          <source srcset="assets/ai_kefu_yanshi.webp" type="image/webp" />
+          <img src="assets/ai_kefu_yanshi.png" alt="嵌入网站后的实际效果" width="3024" height="1654" loading="lazy" />
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="quickstart.html"><span data-i18n="nav.start">快速开始</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>快速开始 · 三步跑起来，全程不碰配置文件 | 智能客服系统</title>
+<meta name="description" content="克隆仓库、装依赖、python run.py 启动，浏览器打开后台点一键初始化即可。支持 --port/--host/--no-reload/--open/--install 参数，附网站嵌入代码与环境要求。" />
+<meta name="keywords" content="快速开始,安装教程,python run.py,智能客服搭建,一键初始化,嵌入代码,环境要求" />
+<meta name="author" content="vfaner" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="canonical" href="./quickstart.html" />
+
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="快速开始 · 智能客服系统" />
+<meta property="og:description" content="三步跑起来，全程不需要编辑任何配置文件。" />
+<meta property="og:url" content="./quickstart.html" />
+<meta property="og:site_name" content="智能客服系统" />
+<meta name="twitter:card" content="summary" />
+
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ics-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "./index.html" },
+    { "@type": "ListItem", "position": 2, "name": "快速开始", "item": "./quickstart.html" }
+  ]
+}
+</script>
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="quickstart">
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">🤖</span>
+      <span>智能客服系统</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html" data-i18n="nav.home">首页</a>
+      <a href="features.html" data-i18n="nav.features">产品介绍</a>
+      <a href="preview.html" data-i18n="nav.preview">效果预览</a>
+      <a href="quickstart.html" class="active" data-i18n="nav.start">快速开始</a>
+      <a href="deploy.html" data-i18n="nav.deploy">部署文档</a>
+      <a href="faq.html" data-i18n="nav.faq">常见问题</a>
+      <a href="donate.html" id="donateNavBtn"><span data-i18n="nav.donate">捐赠</span><span class="nav-badge" data-i18n="nav.donateBadge">支持</span></a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn lang-btn" id="langBtn" title="Language" aria-label="Language">
+        <span data-i18n="nav.langLabel">中</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+      <a class="icon-btn" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <img src="assets/github.svg" alt="" width="17" height="17" />
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/vfaner/intelligent-customer-service"
+         target="_blank" rel="noopener noreferrer" data-i18n="nav.download">免费下载</a>
+      <button class="icon-btn nav-toggle" id="navToggle" title="菜单" aria-label="打开菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="crumb-bar">
+  <div class="wrap">
+    <nav class="crumb" aria-label="breadcrumb">
+      <a href="index.html" data-i18n="crumb.home">首页</a>
+      <span>/</span>
+      <b data-i18n="nav.start">快速开始</b>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════ 三步 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="start.tag">快速开始</span>
+      <h1 data-i18n="start.title">三步跑起来</h1>
+      <p data-i18n="start.sub">全程不需要编辑任何配置文件</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-n">1</div>
+        <h3 data-i18n="start.s1.title">装依赖</h3>
+        <p data-i18n="start.s1.desc">克隆仓库，建虚拟环境，装依赖。</p>
+        <div class="code">
+<button class="copy">复制</button><span class="k">git</span> clone <span class="s">https://github.com/vfaner/intelligent-customer-service.git</span>
+<span class="k">cd</span> intelligent-customer-service/backend
+<span class="k">python3</span> -m venv .venv
+<span class="k">source</span> .venv/bin/activate
+<span class="k">pip</span> install -r requirements.txt</div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-n">2</div>
+        <h3 data-i18n="start.s2.title">启动</h3>
+        <p data-i18n="start.s2.desc">PyCharm 右键 <code>run.py</code> → Run，或者命令行：</p>
+        <div class="code">
+<button class="copy">复制</button><span class="k">python</span> run.py
+
+<span class="c"># 缺依赖时会提示当前解释器</span>
+<span class="c"># 对应的安装命令，也可以：</span>
+<span class="k">python</span> run.py --install</div>
+        <div class="note" data-i18n="start.s2.note">启动后打印管理后台地址，直接点开即可。</div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-n">3</div>
+        <h3 data-i18n="start.s3.title">网页上配置</h3>
+        <p data-i18n="start.s3.desc">访问 <code>localhost:8000/admin/</code>，用 <code>admin</code> / <code>123456</code> 登录</p>
+        <div class="code">
+<span class="c" data-i18n="start.step3.l1"># 1. 顶部横幅 → 点「一键初始化」</span>
+<span class="c" data-i18n="start.step3.l2"># 2. 模型配置 → 填 Key → 测试连接</span>
+<span class="c" data-i18n="start.step3.l3"># 3. 向量模型 → 复用 Key → 探测维度</span>
+<span class="c" data-i18n="start.step3.l4"># 4. 知识文档 → 拖入文件 → 自动入库</span>
+<span class="c" data-i18n="start.step3.l5"># 5. 聊天预览 → 提问验证</span>
+<span class="c" data-i18n="start.step3.l6"># 6. 用户信息 → 改掉默认密码</span></div>
+        <div class="note" data-i18n="start.s3.note"><b>不需要</b>编辑 <code>.env</code> 或执行 <code>init_db.py</code>。默认账号首次启动自动创建。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 嵌入 + 环境要求 ═══════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="doc-grid">
+      <div class="doc reveal">
+        <h3 data-i18n="start.embed.title">🪟 嵌入到你的网站</h3>
+        <p data-i18n="start.embed.desc">两行代码，把客服装到任意页面。</p>
+        <div class="code">
+<button class="copy">复制</button>&lt;<span class="k">script</span> src=<span class="s">"https://你的域名/widget/customer-service.js?v=1"</span>&gt;&lt;/<span class="k">script</span>&gt;
+&lt;<span class="k">script</span>&gt;
+  CustomerService.<span class="k">init</span>({
+    apiUrl: <span class="s">'https://你的域名'</span>,
+    accent: <span class="s">'#4f46e5'</span>,
+    position: <span class="s">'right'</span>,
+  });
+&lt;/<span class="k">script</span>&gt;</div>
+        <div class="note">
+          <span data-i18n="start.embed.note">客服名称、头像、欢迎语<b>不用写在这里</b> —— 组件会自动读取后台「客服信息」的配置。<code>?v=1</code> 是缓存版本号，更新组件后递增。</span>
+        </div>
+      </div>
+
+      <div class="doc reveal">
+        <h3 data-i18n="start.env.title">⚙️ 环境要求</h3>
+        <p data-i18n="start.env.desc">门槛很低，不需要 GPU。</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <tr><th data-i18n="start.env.tbl.h1">项目</th><th data-i18n="start.env.tbl.h2">要求</th></tr>
+            <tr><td data-i18n="start.env.tbl.r1.k">Python</td><td data-i18n="start.env.tbl.r1.v">3.11+（已在 3.14 验证）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r2.k">数据库</td><td data-i18n="start.env.tbl.r2.v">SQLite（默认，零配置）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r3.k">向量库</td><td data-i18n="start.env.tbl.r3.v">Chroma（默认，零部署）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r4.k">模型</td><td data-i18n="start.env.tbl.r4.v">任一厂商的 API Key</td></tr>
+            <tr><td data-i18n="start.env.tbl.r5.k">GPU</td><td data-i18n="start.env.tbl.r5.v"><b>不需要</b>（推理在厂商侧）</td></tr>
+            <tr><td data-i18n="start.env.tbl.r6.k">Node.js</td><td data-i18n="start.env.tbl.r6.v">仅前端自检需要</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 命令行参数 ═══════════════ -->
+<section class="sec sec-tint">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag" data-i18n="start.cli.tag">命令行参数</span>
+      <h2 data-i18n="start.cli.title">run.py 支持的参数</h2>
+      <p data-i18n="start.cli.sub">不改任何配置文件就能换端口、开放局域网、关掉热重载。</p>
+    </div>
+
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <tr>
+          <th style="width:240px" data-i18n="start.cli.hFlag">参数</th>
+          <th data-i18n="start.cli.hMeaning">作用</th>
+        </tr>
+        <tr><td data-i18n="start.cli.r1.k"><code>--port 9000</code></td><td data-i18n="start.cli.r1.v">换端口（默认 8000）</td></tr>
+        <tr><td data-i18n="start.cli.r2.k"><code>--host 0.0.0.0</code></td><td data-i18n="start.cli.r2.v">允许局域网其他设备访问（默认只绑本机）</td></tr>
+        <tr><td data-i18n="start.cli.r3.k"><code>--no-reload</code></td><td data-i18n="start.cli.r3.v">关闭热重载，部署时建议加上</td></tr>
+        <tr><td data-i18n="start.cli.r4.k"><code>--open</code></td><td data-i18n="start.cli.r4.v">启动后自动打开浏览器到管理后台</td></tr>
+        <tr><td data-i18n="start.cli.r5.k"><code>--install</code></td><td data-i18n="start.cli.r5.v">缺依赖时自动安装</td></tr>
+      </table>
+    </div>
+
+    <p class="note reveal" data-i18n="start.cli.uvicorn">也支持标准 uvicorn：<code>uvicorn src.main:app --reload --port 8000</code></p>
+
+    <div class="tip reveal" style="margin-top:22px">
+      <span data-i18n="start.trouble.title"><b>装依赖卡住 / 有多个 Python 环境？</b></span>
+      <p style="margin:8px 0 0" data-i18n="start.trouble.body">确认依赖装进了运行项目的那个解释器：用 <code>/你的/venv/bin/python -m pip install -r requirements.txt</code> 最稳；PyCharm 用户检查 Run Configuration 里选的解释器。Python 3.14 上 <code>langchain-text-splitters</code> 装不上不影响使用 —— 切分器有内置实现，其余依赖均已在 3.14 验证通过。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2 data-i18n="cta.title">现在就把它跑起来</h2>
+      <p data-i18n="cta.desc">克隆、装依赖、点运行 —— 五分钟后你就有一个能用的智能客服</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary btn-lg" href="https://github.com/vfaner/intelligent-customer-service"
+           target="_blank" rel="noopener noreferrer">
+          <img src="assets/github.svg" alt="" width="18" height="18" />
+          <span data-i18n="cta.primary">免费下载源码</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="deploy.html"><span data-i18n="nav.deploy">部署文档</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-mark">🤖</span><span>智能客服系统</span></a>
+        <p class="foot-desc" data-i18n="foot.desc">基于 FastAPI + RAG 的开源智能客服平台。装完点运行，剩下全在网页上配。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot.product">产品</h4>
+        <ul>
+          <li><a href="features.html"><span data-i18n="foot.link.features">产品介绍</span></a></li>
+          <li><a href="preview.html"><span data-i18n="foot.link.preview">效果预览</span></a></li>
+          <li><a href="quickstart.html"><span data-i18n="foot.link.start">快速开始</span></a></li>
+          <li><a href="faq.html"><span data-i18n="foot.link.faq">常见问题</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.docs">文档</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service#readme" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeZh">中文说明</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/README.en.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.readmeEn">English</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.api">API 文档</span></a></li>
+          <li><a href="deploy.html"><span data-i18n="foot.link.deploy">部署指南</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="foot.community">社区</h4>
+        <ul>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.github">GitHub 仓库</span></a></li>
+          <li><a href="https://gitee.com/super_rgh/intelligent-customer-service" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.gitee">Gitee 镜像（国内）</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/issues" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.issues">问题反馈</span></a></li>
+          <li><a href="https://github.com/vfaner/intelligent-customer-service/releases" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.link.releases">版本发布</span></a></li>
+          <li><a href="donate.html"><span data-i18n="foot.link.donate">捐赠支持</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span><span data-i18n="foot.bot.left">© <span id="year">2026</span> 智能客服系统 · MIT License · 免费开源可商用</span></span>
+      <span><span data-i18n="foot.bot.right">Built with FastAPI · 前端零依赖</span></span>
+    </div>
+  </div>
+</footer>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
