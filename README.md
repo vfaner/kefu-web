@@ -142,21 +142,35 @@ npx serve -l 5173
 
 ## 🧑‍💼 赞助名单 / 友情链接维护
 
-纯静态站没有数据库。后台支持两种维护方式，**首选云端直存**：
+纯静态站没有数据库。后台支持三种维护方式，**日常首选方式一**：
 
-### 方式一：云端直存（推荐，浏览器里一键提交）
+### 方式一：保存到本站（推荐，点一下立即生效）
 
-后台通过浏览器直接调用 **GitHub Contents API** 把 `js/sponsors.js` /
-`js/friends.js` 提交回仓库，无需下载覆盖：
+在 `https://kefu.qqmu.com/admin/` 表格里增删改，点 **「💾 保存到本站」**，
+浏览器把生成内容 POST 给同目录的 `save.php`，**直接覆盖服务器上的
+`js/sponsors.js` / `js/friends.js`，刷新即生效** —— 无令牌、无下载、无 git pull。
 
-1. 浏览器打开 `admin/index.html`（线上有 Nginx 密码保护，见
-   `admin/nginx-auth.example.conf`）
-2. 第一次使用：在「☁️ 云端直存」卡片按折叠说明申请一个 **fine-grained PAT**
-   （只授权 `kefu-web` 单仓库、Contents 读写），粘贴保存；令牌只存在本机浏览器
-3. 在表格里增删改，点对应区块的「☁️ 保存到 GitHub」→ 文件以提交形式回到仓库，
-   GitHub Actions 自动部署 Pages（约 1 分钟）
-4. **kefu.qqmu.com 同步**：服务器需要拉一次代码。推荐宝塔 Git 自动部署
-   （push 触发 pull），或加一条定时任务，最多 3 分钟延迟：
+一次性准备（详见 `admin/nginx-auth.example.conf`）：
+
+1. 宝塔：网站 → 设置 → **PHP版本** 选 7.4/8.x 任一（不要选纯静态）；
+2. 在站点配置的 `location ^~ /admin/` 里嵌套 `save.php` 的 fastcgi 配置，
+   并传 `fastcgi_param REMOTE_USER $remote_user`（示例文件里有整段可抄）；
+3. 给 `js/` 目录写权限：`chown -R www:www js`（git pull 若以 root 执行，
+   文件属主会变回 root，需要重新授权）；
+4. 保存接口的旧文件自动备份为 `js/xxx.js.bak`，Nginx 已配置 `.bak` 拒绝下载。
+
+> 方式一只改服务器文件，GitHub 仓库不变。方便时在后台再点一次
+> 「☁️ 保存到 GitHub」把同样的内容同步回仓库（否则下次服务器 `git pull`
+> 可能用仓库旧版覆盖回去）。
+
+### 方式二：保存到 GitHub（本地维护 / 同步仓库）
+
+后台通过浏览器直接调用 **GitHub Contents API** 把数据文件提交回仓库：
+
+1. 第一次使用：在「☁️ 云端直存」卡片按折叠说明申请一个 **fine-grained PAT**
+   （只授权 `kefu-web` 单仓库、Contents 读写），粘贴保存；令牌只存在本机浏览器；
+2. 点「☁️ 保存到 GitHub」→ 文件以提交形式回到仓库，Actions 自动部署 Pages（约 1 分钟）；
+3. kefu.qqmu.com 若由 git 部署，配宝塔 Git 自动部署或定时拉取即可同步：
 
    ```cron
    */3 * * * * /usr/bin/git -C /www/wwwroot/kefu pull -q origin main
@@ -165,25 +179,25 @@ npx serve -l 5173
 令牌安全：只保存在站长自己浏览器的 localStorage（按域名隔离），不写入仓库、
 不上传本站服务器；在公共电脑用完点「清除」，怀疑泄露去 GitHub Revoke 即可。
 
-### 方式二：下载/复制后手动替换（离线兜底）
+### 方式三：下载/复制后手动替换（离线兜底）
 
-1. 浏览器打开 `admin/index.html`
-2. 在表格里增删改赞助者或友链，页面实时生成 `js/sponsors.js` / `js/friends.js` 全文
+1. 浏览器打开 `admin/index.html`（file:// 双击也可以）
+2. 在表格里增删改，页面实时生成数据文件全文
 3. 点「下载」（或复制），替换项目里的同名文件，部署即生效
 
-**后台在各部署形态下的防护（三层）：**
+**后台在各部署形态下的防护：**
 
 | 层 | 作用 | 边界 |
 |---|---|---|
-| Nginx `auth_basic`（自己的服务器） | 请求层 401，curl/源码都绕不过 | 仅 kefu.qqmu.com 这类自主部署；GitHub Pages 不支持 |
-| GitHub Actions 发布前 `rm -rf admin`（见 `deploy.yml`） | `vfaner.github.io/kefu-web/admin/` 物理 404 | 仓库源码公开仍可见（但本就无秘密） |
+| Nginx `auth_basic`（自己的服务器） | 请求层 401，curl/源码都绕不过；`save.php` 还强制校验 `REMOTE_USER` | 仅 kefu.qqmu.com 这类自主部署；GitHub Pages 不支持 |
+| `save.php` 服务端校验 | 白名单只覆盖两个 js 文件；要求自定义头 `X-ICS-Admin`（防 CSRF）+ 同源 + 内容结构合法 + 赞助邮箱已脱敏；原子替换并留 `.bak` | 需开启 PHP 并配好嵌套 location |
+| GitHub Actions 发布前 `rm -rf admin`（见 `deploy.yml`） | `vfaner.github.io/kefu-web/admin/` 物理 404，save.php 也不存在 | 仓库源码公开仍可见（但本就无秘密） |
 | 页面域名锁（仅放行 kefu.qqmu.com / localhost / file://） | 其他域名/IP/镜像只显示 404 卡片，脚本不初始化 | 纯前端检查，curl/禁用 JS 可绕过，只负责「不露入口」 |
 
 > `kefu.qqmu.com` 走服务器全量部署（git pull / rsync 整个仓库）；
 > 不要从 GitHub Pages 产物同步，否则 admin/ 会缺失。
-> 后台无密码逻辑、无服务端写入、数据文件本就公开 —— 它不含秘密，
-> 以上措施防的是「入口暴露」和陌生人乱点，不是防机密泄露。机密（如完整邮箱）
-> 永远不要写进仓库。
+> save.php 不含密码、不含令牌 —— 读不到 htpasswd，真正的门是 Nginx 层的
+> auth_basic。机密（如完整邮箱）永远不要写进数据文件或仓库。
 
 安全细节：
 

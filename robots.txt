@@ -5,6 +5,7 @@ Allow: /assets/
 Disallow: /.git/
 Disallow: /.github/
 Disallow: /admin/
+Disallow: /*.bak$
 
 # 百度蜘蛛
 User-agent: Baiduspider

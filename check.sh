@@ -323,11 +323,52 @@ if [ -f admin/index.html ]; then
     fail "缺少「保存到 GitHub」按钮（ghSaveSp/ghSaveFr）"
   fi
   grep -q 'window.githubSave' admin/index.html \
-    && pass "直存逻辑挂在 window.githubSave" || fail "缺少 window.githubSave 定义"
+    && pass "GitHub 直存挂在 window.githubSave" || fail "缺少 window.githubSave 定义"
   if grep -qE 'github_pat_[A-Za-z0-9_]{20,}' admin/index.html; then
     fail "admin/index.html 疑似硬编码了真实 GitHub 令牌（令牌只能存在站长浏览器里）"
   else
     pass "未发现硬编码 GitHub 令牌"
+  fi
+  # 本站直存接口 admin/save.php：白名单覆盖服务器 js/ 文件
+  if [ -f admin/save.php ]; then
+    pass "admin/save.php 存在"
+    grep -q "REMOTE_USER" admin/save.php \
+      && pass "save.php 强制 REMOTE_USER（没走 auth_basic 就拒绝）" \
+      || fail "save.php 缺少 REMOTE_USER 校验"
+    grep -q "HTTP_X_ICS_ADMIN" admin/save.php \
+      && pass "save.php 校验 X-ICS-Admin 自定义头（CSRF 防护）" \
+      || fail "save.php 缺少自定义头校验"
+    grep -q "'sponsors.js'" admin/save.php && grep -q "'friends.js'" admin/save.php \
+      && pass "save.php 文件白名单只含 sponsors.js / friends.js" \
+      || fail "save.php 缺少文件白名单"
+    if grep -qE '(htpasswd|github_pat_|BEGIN [A-Z ]*PRIVATE KEY)' admin/save.php; then
+      fail "save.php 疑似含有秘密（密码/令牌/私钥）"
+    else
+      pass "save.php 不含任何硬编码秘密"
+    fi
+    if grep -q 'id="srvSaveSp"' admin/index.html && grep -q 'id="srvSaveFr"' admin/index.html; then
+      pass "赞助/友链各有「保存到本站」按钮"
+    else
+      fail "缺少「保存到本站」按钮（srvSaveSp/srvSaveFr）"
+    fi
+    grep -q 'window.serverSave' admin/index.html \
+      && pass "本站直存挂在 window.serverSave" || fail "缺少 window.serverSave 定义"
+    grep -q 'fastcgi_param  REMOTE_USER' admin/nginx-auth.example.conf \
+      && pass "Nginx 示例把 REMOTE_USER 传给 save.php" \
+      || fail "nginx 示例缺少 fastcgi_param REMOTE_USER"
+    grep -q 'location = /admin/save.php' admin/nginx-auth.example.conf \
+      && pass "Nginx 示例为 save.php 单独嵌套 PHP location" \
+      || fail "nginx 示例缺少 save.php 的嵌套 location"
+    # 本机装了 PHP 就顺手做语法检查（没装则跳过，CI 不强依赖）
+    if command -v php >/dev/null 2>&1; then
+      if php -l admin/save.php >/dev/null 2>&1; then
+        pass "php -l admin/save.php 语法通过"
+      else
+        fail "admin/save.php PHP 语法错误：$(php -l admin/save.php 2>&1 | head -1)"
+      fi
+    fi
+  else
+    fail "admin/save.php 不存在（本站直存接口）"
   fi
   # 后台所有内联 <script>（无 src 的）拼起来做语法检查
   adm_js="$(mktemp -t ics-admin-inline.XXXXXX.js)"

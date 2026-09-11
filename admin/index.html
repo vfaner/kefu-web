@@ -262,9 +262,11 @@ html[data-admin-locked] #lockMsg {
       <span class="gh-tag">免下载覆盖 · 提交后自动部署</span>
     </div>
     <p class="gh-desc">
-      填一次令牌，之后编辑完直接点对应区块的「保存到 GitHub」，文件会以你的身份提交回仓库，
-      Actions 随即自动部署 GitHub Pages（约 1 分钟生效）；自己的服务器 kefu.qqmu.com
-      走 git pull 同步（推荐宝塔 Git 自动部署，或服务器定时拉取）。
+      日常维护首选上方的 <b>💾 保存到本站</b>：直接覆盖 kefu.qqmu.com 服务器上的
+      js 文件，<b>立即生效</b>，无需令牌（服务器接口 save.php 已受同一套登录密码保护）。
+      下面这张卡是另一种方式 <b>☁️ 保存到 GitHub</b>：填一次令牌，编辑完把文件以你的身份
+      提交回仓库、Actions 自动部署 Pages（约 1 分钟）——适合在本地维护，或用来把
+      「保存到本站」产生的改动同步回仓库。
       令牌只保存在<b>你当前这台电脑的浏览器</b>里，不写入仓库、不发送给任何第三方。
     </p>
     <div class="gh-form">
@@ -336,8 +338,10 @@ html[data-admin-locked] #lockMsg {
   <div class="out-head">
     <h2>生成的 js/sponsors.js</h2>
     <div class="btns">
-      <button class="btn btn-primary btn-sm" id="ghSaveSp" type="button"
-              title="把当前内容直接提交到 GitHub 仓库，Actions 随后自动部署">☁️ 保存到 GitHub</button>
+      <button class="btn btn-primary btn-sm" id="srvSaveSp" type="button"
+              title="直接覆盖服务器上的 js/sponsors.js，kefu.qqmu.com 立即生效（需在已登录的 /admin/ 页面操作）">💾 保存到本站（立即生效）</button>
+      <button class="btn btn-ghost btn-sm" id="ghSaveSp" type="button"
+              title="把当前内容提交到 GitHub 仓库，Actions 随后部署 Pages">☁️ 保存到 GitHub</button>
       <button class="btn btn-ghost btn-sm" id="copyBtn" type="button">复制全部内容</button>
       <button class="btn btn-ghost btn-sm" id="dlBtn" type="button">下载 sponsors.js</button>
     </div>
@@ -346,9 +350,9 @@ html[data-admin-locked] #lockMsg {
   <div class="gh-result" id="spGhResult"></div>
 
   <div class="tip foot-note">
-    <b>上线方式：</b>首选直接点「☁️ 保存到 GitHub」一键提交，Actions 自动部署到
-    GitHub Pages，kefu.qqmu.com 由服务器 git pull 同步；
-    没网或不想配令牌时，仍可下载（或复制）生成内容，手动替换 <code>js/sponsors.js</code> 后部署。
+    <b>上线方式：</b>首选「💾 保存到本站」直接覆盖服务器文件，kefu.qqmu.com 立即生效；
+    或点「☁️ 保存到 GitHub」提交仓库、Actions 自动部署 Pages；
+    本地维护/没配接口时，仍可下载（或复制）后手动替换 <code>js/sponsors.js</code>。
     替换前可以跑一遍 <code>./check.sh</code>，自检会拦未脱敏的邮箱。
     名单顺序不用管，赞助页会自动按日期倒序显示。
   </div>
@@ -395,8 +399,10 @@ html[data-admin-locked] #lockMsg {
   <div class="out-head">
     <h2>生成的 js/friends.js</h2>
     <div class="btns">
-      <button class="btn btn-primary btn-sm" id="ghSaveFr" type="button"
-              title="把当前内容直接提交到 GitHub 仓库，Actions 随后自动部署">☁️ 保存到 GitHub</button>
+      <button class="btn btn-primary btn-sm" id="srvSaveFr" type="button"
+              title="直接覆盖服务器上的 js/friends.js，kefu.qqmu.com 立即生效（需在已登录的 /admin/ 页面操作）">💾 保存到本站（立即生效）</button>
+      <button class="btn btn-ghost btn-sm" id="ghSaveFr" type="button"
+              title="把当前内容提交到 GitHub 仓库，Actions 随后部署 Pages">☁️ 保存到 GitHub</button>
       <button class="btn btn-ghost btn-sm" id="fCopyBtn" type="button">复制全部内容</button>
       <button class="btn btn-ghost btn-sm" id="fDlBtn" type="button">下载 friends.js</button>
     </div>
@@ -405,8 +411,9 @@ html[data-admin-locked] #lockMsg {
   <div class="gh-result" id="frGhResult"></div>
 
   <div class="tip foot-note">
-    <b>上线方式：</b>首选点「☁️ 保存到 GitHub」一键提交并自动部署；
-    没网或不想配令牌时，再下载替换 <code>js/friends.js</code> 手动部署。
+    <b>上线方式：</b>首选「💾 保存到本站」立即覆盖服务器文件；
+    或点「☁️ 保存到 GitHub」提交仓库自动部署；
+    本地维护时可下载替换 <code>js/friends.js</code> 手动部署。
     链接只允许 http/https，<code>javascript:</code> 之类的协议写进去也不会被渲染。
     顺序就是数组顺序，首页不会自动重排。
   </div>
@@ -416,11 +423,12 @@ html[data-admin-locked] #lockMsg {
 <script src="../js/sponsors.js"></script>
 <script src="../js/friends.js"></script>
 
-<!-- ─── 云端直存：GitHub Contents API ───────────────────────────
-     浏览器直接调用 api.github.com 提交文件（PUT /repos/.../contents/...），
-     令牌只放在本页输入框 / 本机 localStorage，仓库与本站服务器都拿不到。
-     对两个编辑器暴露 window.githubSave(path, content, commitMessage)，
-     返回 Promise；resolve({commit, owner, repo})，reject 的 Error.message 已是中文可读提示。 -->
+<!-- ─── 直存：本站接口 + GitHub Contents API ─────────────────────
+     ① serverSave：POST 同源 save.php（Nginx auth_basic 守门），
+        直接覆盖服务器 js/ 文件，kefu.qqmu.com 立即生效；
+     ② githubSave：浏览器直接调用 api.github.com 提交文件，
+        令牌只放在本页输入框 / 本机 localStorage，仓库与本站服务器都拿不到。
+     两者均对编辑器暴露 window.xxxSave，reject 的 Error.message 已是中文提示。 -->
 <script>
 (function () {
   'use strict';
@@ -449,6 +457,11 @@ html[data-admin-locked] #lockMsg {
 
     els.cfgSave.addEventListener('click', saveCfg);
     els.cfgClear.addEventListener('click', clearCfg);
+
+    // file:// 双击打开时没有可写的同源服务器，隐藏「保存到本站」按钮
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      document.querySelectorAll('#srvSaveSp,#srvSaveFr').forEach(function (b) { b.style.display = 'none'; });
+    }
   }
 
   function $(s) { return document.querySelector(s); }
@@ -567,6 +580,46 @@ html[data-admin-locked] #lockMsg {
     }).then(function (j) {
       return { commit: j.commit, owner: owner, repo: repo };
     }).catch(function (e) { throw friendly(e); });
+  };
+
+  /* ─── 本站直存：POST 同源 save.php ─────────────────────────
+     直接覆盖服务器 js/ 文件，立即生效。鉴权全在 Nginx（auth_basic）
+     与 save.php（REMOTE_USER + X-ICS-Admin 自定义头 + 同源校验）。 */
+  window.serverSave = function (file, content) {
+    // file:// 双击打开时没有同源服务器；未登录到 kefu.qqmu.com/admin/ 也调不通
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      var e0 = new Error('当前是 file:// 双击打开的，没有可写入的服务器：请在浏览器登录 https://kefu.qqmu.com/admin/ 后再点「保存到本站」，本地维护请改用「保存到 GitHub」或下载。');
+      e0.code = 'NO_HTTP';
+      return Promise.reject(e0);
+    }
+    return fetch('save.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-ICS-Admin': '1' },
+      body: JSON.stringify({ file: file, content: content })
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (_) {}
+        if (r.ok && j && j.ok) return j;
+        var msg = (j && j.error) ? j.error : ('HTTP ' + r.status + '：服务器返回异常');
+        var e = new Error(msg);
+        e.status = r.status;
+        if (r.status === 401 || r.status === 403)
+          e.message = '服务器拒绝（' + r.status + '）：' + msg +
+            '。请确认已通过后台登录密码，并按 nginx-auth.example.conf 配置了 PHP location（含 fastcgi_param REMOTE_USER）。';
+        else if (r.status === 404)
+          e.message = '服务器上没有 save.php（404）：请确认整站已部署到服务器、站点已开启 PHP（宝塔：网站设置 → PHP版本 选 7.4/8.x），且用的是全量部署而非 Pages 产物。';
+        else if (r.status === 405)
+          e.message = 'save.php 只接受 POST 请求（405），当前访问方式不对。';
+        else if (r.status === 500 && /不可写|权限/.test(msg))
+          e.message = msg + '（宝塔：把 js/ 目录及文件属主改成 www:www）';
+        throw e;
+      });
+    }).catch(function (e) {
+      if (e instanceof TypeError)
+        e.message = '连不上 save.php：' + e.message + '（确认已在 https://kefu.qqmu.com/admin/ 页面操作，且站点开启了 PHP）';
+      throw e;
+    });
   };
 
   if (document.readyState === 'loading')
@@ -733,16 +786,40 @@ html[data-admin-locked] #lockMsg {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
-  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
-  var ghBtn = $('#ghSaveSp'), ghRes = $('#spGhResult');
+  /* ─── 保存结果区（本站直存 / GitHub 共用）+ 两个保存按钮 ─── */
+  var ghRes = $('#spGhResult');
   function showGhRes(html, kind) {
     ghRes.innerHTML = html;
     ghRes.className = 'gh-result show ' + kind;
   }
+  function busy(btn, text) {
+    btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = text;
+  }
+  function idle(btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+
+  var srvBtn = $('#srvSaveSp');
+  srvBtn.addEventListener('click', function () {
+    generate();  // 提交前确保输出区是最新内容（顺带再兜一遍邮箱脱敏）
+    var btn = this;
+    busy(btn, '⏳ 保存中…');
+    showGhRes('⏳ 正在覆盖服务器上的 js/sponsors.js …', '');
+    window.serverSave('sponsors.js', outEl.value)
+      .then(function (r) {
+        showGhRes('✓ 已覆盖服务器 <code>js/' + r.saved + '</code>（' + r.bytes + ' 字节，' +
+          (r.at || '') + '），<b>kefu.qqmu.com 刷新即生效</b>。' +
+          '<br>提示：本次改动只在服务器上，方便时可再点「☁️ 保存到 GitHub」同步回仓库，避免下次 git pull 覆盖回去。' +
+          (r.backup ? ' 旧文件已备份为 js/' + r.saved + '.bak。' : ''), 'ok');
+      })
+      .catch(function (e) { showGhRes('✗ ' + e.message, 'bad'); })
+      .then(function () { idle(btn); });
+  });
+
+  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
+  var ghBtn = $('#ghSaveSp');
   ghBtn.addEventListener('click', function () {
     generate();  // 提交前确保输出区是最新内容（顺带再兜一遍邮箱脱敏）
-    var btn = this, label = btn.textContent;
-    btn.disabled = true; btn.textContent = '⏳ 提交中…';
+    var btn = this;
+    busy(btn, '⏳ 提交中…');
     showGhRes('⏳ 正在提交到 GitHub…', '');
     window.githubSave('js/sponsors.js', outEl.value, 'chore: 更新赞助名单（官网后台提交）')
       .then(function (r) {
@@ -753,7 +830,7 @@ html[data-admin-locked] #lockMsg {
           (c.html_url ? '<a href="' + c.html_url + '" target="_blank" rel="noopener">查看本次提交</a> · ' : '') +
           '<a href="https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
           '/actions" target="_blank" rel="noopener">查看部署进度</a><br>' +
-          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 等服务器执行 git pull 后同步。', 'ok');
+          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 若由 git pull 部署，拉取后同步。', 'ok');
       })
       .catch(function (e) {
         if (e.code === 'NO_TOKEN') {
@@ -762,7 +839,7 @@ html[data-admin-locked] #lockMsg {
         }
         showGhRes('✗ ' + e.message, 'bad');
       })
-      .then(function () { btn.disabled = false; btn.textContent = label; });
+      .then(function () { idle(btn); });
   });
 
   /* ─── 初始化 ─── */
@@ -906,16 +983,40 @@ html[data-admin-locked] #lockMsg {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
-  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
-  var ghBtn = $('#ghSaveFr'), ghRes = $('#frGhResult');
+  /* ─── 保存结果区（本站直存 / GitHub 共用）+ 两个保存按钮 ─── */
+  var ghRes = $('#frGhResult');
   function showGhRes(html, kind) {
     ghRes.innerHTML = html;
     ghRes.className = 'gh-result show ' + kind;
   }
+  function busy(btn, text) {
+    btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = text;
+  }
+  function idle(btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+
+  var srvBtn = $('#srvSaveFr');
+  srvBtn.addEventListener('click', function () {
+    generate();
+    var btn = this;
+    busy(btn, '⏳ 保存中…');
+    showGhRes('⏳ 正在覆盖服务器上的 js/friends.js …', '');
+    window.serverSave('friends.js', outEl.value)
+      .then(function (r) {
+        showGhRes('✓ 已覆盖服务器 <code>js/' + r.saved + '</code>（' + r.bytes + ' 字节，' +
+          (r.at || '') + '），<b>kefu.qqmu.com 刷新即生效</b>。' +
+          '<br>提示：本次改动只在服务器上，方便时可再点「☁️ 保存到 GitHub」同步回仓库，避免下次 git pull 覆盖回去。' +
+          (r.backup ? ' 旧文件已备份为 js/' + r.saved + '.bak。' : ''), 'ok');
+      })
+      .catch(function (e) { showGhRes('✗ ' + e.message, 'bad'); })
+      .then(function () { idle(btn); });
+  });
+
+  /* ─── 云端直存：直接提交回 GitHub 仓库 ─── */
+  var ghBtn = $('#ghSaveFr');
   ghBtn.addEventListener('click', function () {
     generate();
-    var btn = this, label = btn.textContent;
-    btn.disabled = true; btn.textContent = '⏳ 提交中…';
+    var btn = this;
+    busy(btn, '⏳ 提交中…');
     showGhRes('⏳ 正在提交到 GitHub…', '');
     window.githubSave('js/friends.js', outEl.value, 'chore: 更新友情链接（官网后台提交）')
       .then(function (r) {
@@ -926,7 +1027,7 @@ html[data-admin-locked] #lockMsg {
           (c.html_url ? '<a href="' + c.html_url + '" target="_blank" rel="noopener">查看本次提交</a> · ' : '') +
           '<a href="https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
           '/actions" target="_blank" rel="noopener">查看部署进度</a><br>' +
-          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 等服务器执行 git pull 后同步。', 'ok');
+          'GitHub Pages 约 1 分钟后自动更新；kefu.qqmu.com 若由 git pull 部署，拉取后同步。', 'ok');
       })
       .catch(function (e) {
         if (e.code === 'NO_TOKEN') {
@@ -935,7 +1036,7 @@ html[data-admin-locked] #lockMsg {
         }
         showGhRes('✗ ' + e.message, 'bad');
       })
-      .then(function () { btn.disabled = false; btn.textContent = label; });
+      .then(function () { idle(btn); });
   });
 
   if (!data.length) {

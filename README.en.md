@@ -159,24 +159,41 @@ Works great with BT-Panel's **Git auto-deploy** plugin for push-to-update.
 
 ## 🧑‍💼 Maintaining sponsors and friend links
 
-A static site has no database. The admin supports two workflows — **direct cloud
-save is recommended**:
+A static site has no database. The admin supports three workflows — **option 1 is
+recommended for day-to-day edits**:
 
-### Option 1: Direct cloud save (one click from the browser)
+### Option 1: Save to this site (one click, live immediately)
+
+On `https://kefu.qqmu.com/admin/`, edit the table and click
+**"💾 Save to site"**. The browser POSTs the generated content to `save.php` in
+the same folder, which **overwrites `js/sponsors.js` / `js/friends.js` on the
+server atomically — refresh and it's live**. No token, no download, no git pull.
+
+One-time setup (full details in `admin/nginx-auth.example.conf`):
+
+1. BT-Panel: Site → Settings → **PHP version**, pick 7.4/8.x (not "static only");
+2. Inside the `location ^~ /admin/` block, nest a fastcgi location for
+   `save.php` and pass `fastcgi_param REMOTE_USER $remote_user;`
+   (the example file has the whole snippet ready to paste);
+3. Make `js/` writable by the PHP user: `chown -R www:www js` (a root `git pull`
+   resets ownership, re-run it afterwards);
+4. Each save keeps one `js/xxx.js.bak` backup; Nginx is configured to deny `.bak` downloads.
+
+> Option 1 only changes the server, not the GitHub repo. Click "☁️ Save to
+> GitHub" afterwards to sync the same content back, otherwise a later server
+> `git pull` could revert it.
+
+### Option 2: Save to GitHub (local edits / repo sync)
 
 The admin calls the **GitHub Contents API** straight from your browser and commits
-`js/sponsors.js` / `js/friends.js` back to the repo — no download/replace dance:
+the data files back to the repo:
 
-1. Open `admin/index.html` (protected by Nginx basic auth in production,
-   see `admin/nginx-auth.example.conf`).
-2. First time only: follow the collapsed instructions in the "☁️ Save to GitHub"
+1. First time only: follow the collapsed instructions in the "☁️ Save to GitHub"
    card to create a **fine-grained PAT** (single repo `kefu-web`, Contents
    read/write), paste it and save. The token lives only in this browser's
    localStorage (origin-scoped), never in the repo or on the site server.
-3. Edit the tables, click "☁️ Save to GitHub" in each section. The file is
-   committed and GitHub Actions redeploys Pages (~1 minute).
-4. **kefu.qqmu.com sync**: the server still pulls the repo. Use the BT-Panel Git
-   auto-deploy webhook, or a cron pull (up to 3 minutes lag):
+2. Click "☁️ Save to GitHub"; the file is committed and Actions redeploys Pages (~1 minute).
+3. If kefu.qqmu.com deploys from git, use the BT-Panel Git webhook or a cron pull:
 
    ```cron
    */3 * * * * /usr/bin/git -C /www/wwwroot/kefu pull -q origin main
@@ -184,26 +201,26 @@ The admin calls the **GitHub Contents API** straight from your browser and commi
 
 On a shared computer click "Clear" when done; if the token leaks, revoke it on GitHub.
 
-### Option 2: Download/copy and replace manually (offline fallback)
+### Option 3: Download/copy and replace manually (offline fallback)
 
-1. Open `admin/index.html`.
-2. Edit the sponsor / friend-link tables; the full `js/sponsors.js` /
-   `js/friends.js` content is generated live.
+1. Open `admin/index.html` (double-click via file:// works too).
+2. Edit the tables; the full `js/sponsors.js` / `js/friends.js` content is generated live.
 3. Download (or copy), replace the file in the project, deploy.
 
-Admin protection by deployment shape (three layers):
+Admin protection by deployment shape:
 
 | Layer | Effect | Boundary |
 |---|---|---|
-| Nginx `auth_basic` (own server) | 401 at the request layer; unbeatable via curl/view-source | Self-hosted (kefu.qqmu.com) only; GitHub Pages can't do it |
-| `rm -rf admin` before Pages upload (`deploy.yml`) | `vfaner.github.io/kefu-web/admin/` physically 404s | Source stays visible in the public repo (it holds no secrets) |
+| Nginx `auth_basic` (own server) | 401 at the request layer; `save.php` additionally requires `REMOTE_USER` | Self-hosted (kefu.qqmu.com) only; GitHub Pages can't do it |
+| `save.php` server-side checks | Filename whitelist (only the two js files), `X-ICS-Admin` custom header (CSRF), same-origin, structural validation, unmasked-email rejection, atomic replace + `.bak` | Needs PHP enabled with the nested location |
+| `rm -rf admin` before Pages upload (`deploy.yml`) | `vfaner.github.io/kefu-web/admin/` physically 404s, `save.php` included | Source stays visible in the public repo (it holds no secrets) |
 | In-page domain lock (only kefu.qqmu.com / localhost / file:// allowed) | Other domains/IPs/mirrors get a 404 card and the scripts don't initialize | Client-side only — curl/JS-off can bypass it; it merely hides the entry |
 
 > Deploy kefu.qqmu.com from the full repo (git pull / rsync), not from the
 > GitHub Pages artifact, which omits `admin/`.
-> The admin has no password logic, no server-side writes, and its data files are
-> public anyway — these measures hide the entry point; they don't guard secrets.
-> Never commit actual secrets (e.g. full email addresses) into the repo.
+> `save.php` contains no password and no token — it can't read the htpasswd
+> file; the real gate is Nginx basic auth. Never commit actual secrets
+> (e.g. full email addresses) into the data files or the repo.
 
 Security details: emails are auto-masked on blur (`z***@qq.com`) and `check.sh`
 rejects unmasked ones (the data files are publicly downloadable); links are
