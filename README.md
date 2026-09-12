@@ -45,7 +45,7 @@ GitHub Pages 子路径（/kefu-web/）。
 | 部署文档 | `deploy.html` | Docker Compose / systemd 两套方案、避坑、Nginx SSE 配置、安全清单 |
 | 常见问题 | `faq.html` | 17 条可折叠问答（FAQPage 结构化数据） |
 | 捐赠 | `donate.html` | 微信/支付宝/QQ 收款码、赞助名单、登记方式、其他支持方式 |
-| 后台 | `admin/index.html` | 赞助名单 + 友情链接管理（`noindex`，不进 sitemap） |
+| 后台 | `admin/index.php` + `login.php` | 赞助名单 + 友情链接管理，账号密码登录后可用（`noindex`，不进 sitemap） |
 
 旧的单页锚点链接仍可访问：`index.html#features`、`#preview`、`#start`、`#deploy`、
 `#faq`、`#donate` 会自动跳转到对应子页面（见 `js/main.js` 的 HASH_REDIRECTS）。
@@ -98,7 +98,8 @@ npx serve -l 5173
 
 > 直接双击 HTML 也能看，`file://` 协议下剪贴板 API 不可用
 > （代码块复制会退回到 `execCommand` 兼容路径），建议用 http。
-> 后台页 `admin/index.html` 特意用普通 `<script>` 读数据，双击打开也能正常用。
+> 后台页 `admin/index.php` 特意用普通 `<script>` 读数据；本机用
+> `php -S localhost:8099` 起服务即可登录使用（离线方法见下文维护章节）。
 
 ### 部署到 GitHub Pages
 
@@ -130,8 +131,13 @@ npx serve -l 5173
 │   ├── sponsors.js         赞助名单数据（由后台生成）
 │   └── friends.js          友情链接数据（由后台生成）
 ├── admin/
-│   ├── index.html          赞助/友链管理后台（noindex）
-│   └── nginx-auth.example.conf  Nginx auth_basic 配置示例
+│   ├── index.php           赞助/友链管理后台（登录后访问，noindex）
+│   ├── login.php           账号密码登录页（失败锁定 + CSRF）
+│   ├── logout.php          退出登录
+│   ├── auth.php            会话鉴权库（直接访问返回 404）
+│   ├── save.php            登录后直存 js/ 数据文件的接口
+│   ├── auth.example.php    凭证文件模板（真实文件不入库）
+│   └── nginx-auth.example.conf  Nginx PHP 白名单加固示例
 ├── assets/                 图片资源（PNG + WebP 双格式）
 │   └── friends/            友链本地图标目录
 ├── robots.txt              SEO 爬虫规则（Disallow /admin/）
@@ -142,22 +148,47 @@ npx serve -l 5173
 
 ## 🧑‍💼 赞助名单 / 友情链接维护
 
-纯静态站没有数据库。后台支持三种维护方式，**日常首选方式一**：
+纯静态站没有数据库。后台入口 `https://kefu.qqmu.com/admin/`，先账号密码登录
+（后台自带 PHP 会话登录，账号/密码哈希只放在服务器、不进仓库），
+共三种维护方式，**日常首选方式一**：
 
-### 方式一：保存到本站（推荐，点一下立即生效）
+### 方式一：登录后台 → 保存到本站（推荐，点一下立即生效）
 
-在 `https://kefu.qqmu.com/admin/` 表格里增删改，点 **「💾 保存到本站」**，
-浏览器把生成内容 POST 给同目录的 `save.php`，**直接覆盖服务器上的
-`js/sponsors.js` / `js/friends.js`，刷新即生效** —— 无令牌、无下载、无 git pull。
+登录后在表格里增删改，点 **「💾 保存到本站」**，浏览器把生成内容 POST 给
+同目录的 `save.php`，**直接覆盖服务器上的 `js/sponsors.js` / `js/friends.js`，
+刷新即生效** —— 无令牌、无下载、无 git pull。会话过期时接口返回 403，
+页面会提示并自动跳回登录页。
 
-一次性准备（详见 `admin/nginx-auth.example.conf`）：
+一次性准备（完整版见 `admin/nginx-auth.example.conf`，约 3 分钟）：
 
 1. 宝塔：网站 → 设置 → **PHP版本** 选 7.4/8.x 任一（不要选纯静态）；
-2. 在站点配置的 `location ^~ /admin/` 里嵌套 `save.php` 的 fastcgi 配置，
-   并传 `fastcgi_param REMOTE_USER $remote_user`（示例文件里有整段可抄）；
-3. 给 `js/` 目录写权限：`chown -R www:www js`（git pull 若以 root 执行，
-   文件属主会变回 root，需要重新授权）；
-4. 保存接口的旧文件自动备份为 `js/xxx.js.bak`，Nginx 已配置 `.bak` 拒绝下载。
+2. 在网站根目录的【上一级】创建凭证文件（如站点根目录是 `/www/wwwroot/kefu`，
+   就建 `/www/wwwroot/kefu-admin.config.php`，URL 永远够不到）。先在服务器
+   命令行生成密码哈希，再把账号和哈希写进文件：
+
+   ```bash
+   php -r 'echo password_hash("你的密码", PASSWORD_DEFAULT), PHP_EOL;'
+   ```
+
+   ```php
+   <?php
+   return [
+       'user' => '你的账号',
+       'hash' => '上一步输出的 $2y$ 哈希',   // 注意保留单引号
+   ];
+   ```
+
+   `chmod 640`、属主 `www:www`；改账号/密码编辑此文件立即生效，无需重启；
+   模板见 `admin/auth.example.php`（真实文件名已写进 `.gitignore`，绝不入库）；
+3. 把 `admin/nginx-auth.example.conf` 里的 `location ^~ /admin/ { ... }` 整段
+   粘进站点 server 配置：只放行 `index/login/logout/save` 四个 PHP，其余
+   `.php`（含 `auth.php`、兜底凭证文件）、点开头文件、`.bak` 全部 404/403；
+   记得把 `fastcgi_pass` 的 socket 改成第一步实际的 PHP 版本，`nginx -t`
+   通过后 reload；
+4. 给 `js/` 目录写权限：`chown -R www:www js && chmod 775 js`
+   （git pull 若以 root 执行，文件属主会变回 root，需要重新授权）；
+5. 访问 `https://kefu.qqmu.com/admin/` → 自动跳登录页，输账号密码进入。
+   保存时旧文件自动备份为 `js/xxx.js.bak`（.bak 已配置禁止下载）。
 
 > 方式一只改服务器文件，GitHub 仓库不变。方便时在后台再点一次
 > 「☁️ 保存到 GitHub」把同样的内容同步回仓库（否则下次服务器 `git pull`
@@ -181,34 +212,44 @@ npx serve -l 5173
 
 ### 方式三：下载/复制后手动替换（离线兜底）
 
-1. 浏览器打开 `admin/index.html`（file:// 双击也可以）
-2. 在表格里增删改，页面实时生成数据文件全文
-3. 点「下载」（或复制），替换项目里的同名文件，部署即生效
+后台页是 PHP，离线使用有两种办法：
+
+1. 本机装了 PHP：仓库根目录执行 `php -S localhost:8099`，再在 `admin/` 下放一个
+   本地凭证 `auth.local.php`（格式同方式一第 2 步，已在 `.gitignore` 中排除），
+   浏览器访问 `http://localhost:8099/admin/` 登录后照常用，生成内容点「下载」；
+2. 不装 PHP 就直接手改：按 `js/sponsors.js` / `js/friends.js` 文件头注释里的
+   格式增删条目即可（注意赞助邮箱写脱敏值）。
 
 **后台在各部署形态下的防护：**
 
 | 层 | 作用 | 边界 |
 |---|---|---|
-| Nginx `auth_basic`（自己的服务器） | 请求层 401，curl/源码都绕不过；`save.php` 还强制校验 `REMOTE_USER` | 仅 kefu.qqmu.com 这类自主部署；GitHub Pages 不支持 |
-| `save.php` 服务端校验 | 白名单只覆盖两个 js 文件；要求自定义头 `X-ICS-Admin`（防 CSRF）+ 同源 + 内容结构合法 + 赞助邮箱已脱敏；原子替换并留 `.bak` | 需开启 PHP 并配好嵌套 location |
-| GitHub Actions 发布前 `rm -rf admin`（见 `deploy.yml`） | `vfaner.github.io/kefu-web/admin/` 物理 404，save.php 也不存在 | 仓库源码公开仍可见（但本就无秘密） |
-| 页面域名锁（仅放行 kefu.qqmu.com / localhost / file://） | 其他域名/IP/镜像只显示 404 卡片，脚本不初始化 | 纯前端检查，curl/禁用 JS 可绕过，只负责「不露入口」 |
+| PHP 会话登录（`login.php` + `auth.php`） | 未登录访问 `/admin/` 一律 302 跳登录页、`save.php` 返回 403；密码用 bcrypt 哈希存在 webroot 之外；登录成功重新生成会话 ID（防固定）；连续输错 8 次锁 15 分钟；Cookie HttpOnly + SameSite=Lax | 需站点开启 PHP；GitHub Pages 无 PHP |
+| Nginx PHP 白名单 | `/admin/` 下只有 index/login/logout/save 四个 PHP 能执行，其余 `.php`（含 `auth.php`、兜底凭证文件）、点开头文件、`.bak` 一律 404/403 | 配置见 `admin/nginx-auth.example.conf` |
+| `save.php` 服务端校验 | 登录会话 + 自定义头 `X-ICS-Admin`（跨站表单发不出，防 CSRF）+ 同源 + 文件白名单（仅两个 js）+ 内容结构合法 + 赞助邮箱已脱敏；原子替换并留 `.bak` | `js/` 需对 PHP 运行用户可写 |
+| GitHub Actions 发布前 `rm -rf admin`（见 `deploy.yml`） | `vfaner.github.io/kefu-web/admin/` 物理 404，login.php / save.php 都不存在 | 仓库源码公开仍可见（但本就无秘密） |
+| 页面域名锁（仅放行 kefu.qqmu.com / localhost / 127.0.0.1 / file://） | 其他域名/IP/镜像只显示 404 卡片，脚本不初始化 | 纯前端检查，curl/禁用 JS 可绕过，只负责「不露入口」 |
 
 > `kefu.qqmu.com` 走服务器全量部署（git pull / rsync 整个仓库）；
 > 不要从 GitHub Pages 产物同步，否则 admin/ 会缺失。
-> save.php 不含密码、不含令牌 —— 读不到 htpasswd，真正的门是 Nginx 层的
-> auth_basic。机密（如完整邮箱）永远不要写进数据文件或仓库。
+> `login.php` / `save.php` 不含密码也不含哈希 —— 真正的凭证只存在服务器
+> webroot 之外的 `kefu-admin.config.php`，公开仓库里没有它。
+> 机密（如完整邮箱）永远不要写进数据文件或仓库。
 
 安全细节：
 
 - **邮箱自动脱敏**：输入完整邮箱失焦后变成 `z***@qq.com`，写进文件的永远是脱敏值
   （数据文件公开可下载）；`check.sh` 会拦截未脱敏邮箱
+- **登录防爆破**：bcrypt 单向哈希（哈希泄露也还原不了明文）+ 每会话连续失败
+  8 次锁定 15 分钟 + 恒定响应耗时；Nginx 还可再叠 `limit_req`（示例文件里有）
+- **可选双因素**：想在登录页之前再加一道浏览器原生密码框，可在 Nginx 开
+  `auth_basic`；PHP 识别到 `REMOTE_USER` 直接视为已登录，两种方式并存
 - **链接白名单**：赞助者主页与友链只接受 http(s)，`javascript:` 等协议写进去也不渲染；
   赞助外链统一带 `rel="sponsored nofollow noopener"`
 - **友链区块按需出现**：首页没有任何「显示中」的友链时，整个区块不渲染
 - **图标容错**：友链图标加载失败自动退化为首字母方块；图标可放 `assets/friends/`
-- 后台页 `noindex,nofollow`、不进 sitemap、robots 禁抓，但真正的门是服务器层的
-  auth_basic —— 页面本身不含任何秘密，读到的数据本来就是公开的
+- 后台页 `noindex,nofollow`、不进 sitemap、robots 禁抓，但真正的门是 PHP 登录会话
+  与 Nginx PHP 白名单 —— 页面本身不含任何秘密，读到的数据本来就是公开的
 
 ## 🧪 发布前自检
 

@@ -1,11 +1,18 @@
+<?php
+/* 登录守卫：没有 PHP 会话（也没走 Nginx auth_basic）一律踢到登录页。
+   必须在任何输出之前执行（header 跳转）。 */
+require_once __DIR__ . '/auth.php';
+kefu_require_login();
+$kefuUser = kefu_current_user();
+?>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <!-- 后台页：不进搜索引擎、不进 sitemap。真正的门在服务器上
-     （Nginx auth_basic，见同目录 nginx-auth.example.conf），
-     noindex 只是少留痕迹。GitHub Pages 上加不了 auth_basic，所以
+     （login.php 会话登录 + Nginx 白名单，见同目录 nginx-auth.example.conf），
+     noindex 只是少留痕迹。GitHub Pages 上跑不了 PHP，所以
      deploy.yml 发布前直接删掉 admin/，本页另有域名锁兜底（见下方脚本）。 -->
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#4f46e5" />
@@ -16,7 +23,7 @@
      被镜像、IP 直连）一律显示 404 提示。
      注意：这是纯前端检查，curl / 禁用 JS / 直接读仓库源码都能绕过，
      它不是安全边界 —— GitHub Pages 的真正防线是 deploy.yml 发布前
-     直接删掉 admin/；正式域名的真正防线是 Nginx auth_basic。
+     直接删掉 admin/；正式域名的真正防线是 PHP 登录会话（auth.php）。
      云端直存用的令牌只存在站长浏览器里（且 localStorage 按源隔离，
      别的域名读不到 kefu.qqmu.com 存的令牌）；本层在非白名单域名下
      让所有脚本不初始化，进一步避免令牌在陌生源被使用。
@@ -74,6 +81,13 @@ body {
   color: var(--ok); border: 1px solid var(--ok);
   padding: 3px 10px; border-radius: 999px;
 }
+.admin-user { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+.admin-logout {
+  font-size: 12.5px; font-weight: 700; color: var(--ink-mute);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px;
+  margin: 0 4px;
+}
+.admin-logout:hover { color: var(--bad); border-color: var(--bad); }
 .admin-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .admin-head { margin: 44px 0 26px; }
 .admin-head .sec-tag {
@@ -237,7 +251,11 @@ html[data-admin-locked] #lockMsg {
 <div class="admin-top">
   <div class="wrap">
     <a href="../index.html">← 返回网站</a>
-    <span class="admin-badge">后台 · 受密码保护</span>
+    <span>
+      <span class="admin-user">👤 <?php echo htmlspecialchars($kefuUser ?: '已登录', ENT_QUOTES, 'UTF-8'); ?></span>
+      <a class="admin-logout" href="logout.php">退出登录</a>
+      <span class="admin-badge">后台 · 已登录</span>
+    </span>
   </div>
 </div>
 
@@ -424,7 +442,7 @@ html[data-admin-locked] #lockMsg {
 <script src="../js/friends.js"></script>
 
 <!-- ─── 直存：本站接口 + GitHub Contents API ─────────────────────
-     ① serverSave：POST 同源 save.php（Nginx auth_basic 守门），
+     ① serverSave：POST 同源 save.php（login.php 登录会话守门），
         直接覆盖服务器 js/ 文件，kefu.qqmu.com 立即生效；
      ② githubSave：浏览器直接调用 api.github.com 提交文件，
         令牌只放在本页输入框 / 本机 localStorage，仓库与本站服务器都拿不到。
@@ -583,8 +601,8 @@ html[data-admin-locked] #lockMsg {
   };
 
   /* ─── 本站直存：POST 同源 save.php ─────────────────────────
-     直接覆盖服务器 js/ 文件，立即生效。鉴权全在 Nginx（auth_basic）
-     与 save.php（REMOTE_USER + X-ICS-Admin 自定义头 + 同源校验）。 */
+     直接覆盖服务器 js/ 文件，立即生效。鉴权在 PHP 登录会话（auth.php）
+     与 save.php（登录态 + X-ICS-Admin 自定义头 + 同源校验）。 */
   window.serverSave = function (file, content) {
     // file:// 双击打开时没有同源服务器；未登录到 kefu.qqmu.com/admin/ 也调不通
     if (location.protocol !== 'http:' && location.protocol !== 'https:') {
@@ -604,9 +622,14 @@ html[data-admin-locked] #lockMsg {
         var msg = (j && j.error) ? j.error : ('HTTP ' + r.status + '：服务器返回异常');
         var e = new Error(msg);
         e.status = r.status;
-        if (r.status === 401 || r.status === 403)
-          e.message = '服务器拒绝（' + r.status + '）：' + msg +
-            '。请确认已通过后台登录密码，并按 nginx-auth.example.conf 配置了 PHP location（含 fastcgi_param REMOTE_USER）。';
+        if (r.status === 401 || r.status === 403) {
+          e.message = '登录已过期或尚未登录（' + r.status + '）：' + msg +
+            '。即将跳转到登录页……';
+          // 会话过期：停留 1.8s 让用户看到提示，再带 next 回登录页
+          setTimeout(function () {
+            location.href = 'login.php?next=' + encodeURIComponent('index.php');
+          }, 1800);
+        }
         else if (r.status === 404)
           e.message = '服务器上没有 save.php（404）：请确认整站已部署到服务器、站点已开启 PHP（宝塔：网站设置 → PHP版本 选 7.4/8.x），且用的是全量部署而非 Pages 产物。';
         else if (r.status === 405)

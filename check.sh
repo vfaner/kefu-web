@@ -290,51 +290,93 @@ PYIMG
 
 # ─── 17. 后台页 admin/ ─────────────────────────────────────
 # 不进 PAGES —— 导航/页脚/sitemap 那套公开站检查不该套到它头上。
-# 只管静态侧配合项：文件在、引用资源在、robots 禁抓、sitemap 不收、自带 noindex。
-# 真正的门是服务器上的 Nginx auth_basic（见 admin/nginx-auth.example.conf）。
+# 门是服务器上的 PHP 会话登录（login.php + auth.php，凭证文件在 webroot 之外），
+# 可叠加 Nginx auth_basic；详见 admin/nginx-auth.example.conf。
 head_ "17. 后台页 admin/"
-if [ -f admin/index.html ]; then
-  pass "admin/index.html 存在"
-  grep -q 'name="robots" content="noindex' admin/index.html \
+ADMIN=admin/index.php
+if [ -f "$ADMIN" ]; then
+  pass "admin/index.php 存在（PHP 登录页后台）"
+  [ ! -f admin/index.html ] \
+    && pass "旧 admin/index.html 已移除（避免绕过登录守卫）" \
+    || fail "admin/index.html 仍存在，可能绕过 PHP 登录，应删除"
+  head -10 "$ADMIN" | grep -q "kefu_require_login" \
+    && pass "index.php 顶部有 kefu_require_login 登录守卫" \
+    || fail "index.php 缺少登录守卫或位置不在文件开头"
+  grep -qF "require_once __DIR__ . '/auth.php'" "$ADMIN" \
+    && pass "index.php 引入 auth.php" || fail "index.php 没有引入 auth.php"
+  grep -q 'name="robots" content="noindex' "$ADMIN" \
     && pass "后台页带 noindex" || fail "后台页缺少 noindex meta"
   if [ -f admin/nginx-auth.example.conf ]; then
     pass "admin/nginx-auth.example.conf 存在"
   else
     fail "缺少 admin/nginx-auth.example.conf"
   fi
-  grep -oE '(src|href)="\.\./[^"#]+"' admin/index.html \
+  grep -oE '(src|href)="\.\./[^"#]+"' "$ADMIN" \
     | sed -E 's/^[a-z]+="//; s/"$//' | sort -u \
     | while read -r r; do
         p="${r#../}"   # ../css/style.css（相对 admin/）→ 根目录下的 css/style.css
         [ -e "$p" ] && pass "admin 引用 $r 存在" || fail "admin 引用了不存在的 $r"
       done
   # 域名锁：非白名单域名显示 404、脚本不初始化
-  grep -q "data-admin-locked" admin/index.html \
+  grep -q "data-admin-locked" "$ADMIN" \
     && pass "后台带域名锁（非 kefu.qqmu.com 显示 404）" \
-    || fail "admin/index.html 缺少域名锁 data-admin-locked"
-  grep -q "kefu.qqmu.com" admin/index.html \
+    || fail "index.php 缺少域名锁 data-admin-locked"
+  grep -q "kefu.qqmu.com" "$ADMIN" \
     && pass "域名锁白名单含 kefu.qqmu.com" || fail "域名锁白名单缺少正式域名"
-  # 云端直存：浏览器走 GitHub Contents API 把数据文件提交回仓库
-  grep -q 'api.github.com/repos/' admin/index.html \
-    && pass "云端直存走 GitHub Contents API" || fail "后台缺少 GitHub API 直存逻辑"
-  if grep -q 'id="ghSaveSp"' admin/index.html && grep -q 'id="ghSaveFr"' admin/index.html; then
+  # GitHub 直存：浏览器走 Contents API 把数据文件提交回仓库
+  grep -q 'api.github.com/repos/' "$ADMIN" \
+    && pass "GitHub 直存走 Contents API" || fail "后台缺少 GitHub API 直存逻辑"
+  if grep -q 'id="ghSaveSp"' "$ADMIN" && grep -q 'id="ghSaveFr"' "$ADMIN"; then
     pass "赞助/友链各有「保存到 GitHub」按钮"
   else
     fail "缺少「保存到 GitHub」按钮（ghSaveSp/ghSaveFr）"
   fi
-  grep -q 'window.githubSave' admin/index.html \
+  grep -q 'window.githubSave' "$ADMIN" \
     && pass "GitHub 直存挂在 window.githubSave" || fail "缺少 window.githubSave 定义"
-  if grep -qE 'github_pat_[A-Za-z0-9_]{20,}' admin/index.html; then
-    fail "admin/index.html 疑似硬编码了真实 GitHub 令牌（令牌只能存在站长浏览器里）"
+  if grep -qE 'github_pat_[A-Za-z0-9_]{20,}' "$ADMIN"; then
+    fail "$ADMIN 疑似硬编码了真实 GitHub 令牌（令牌只能存在站长浏览器里）"
   else
     pass "未发现硬编码 GitHub 令牌"
+  fi
+
+  # ── 登录体系：auth.php / login.php / logout.php / 凭证模板 ──
+  for f in auth.php login.php logout.php auth.example.php; do
+    [ -f "admin/$f" ] && pass "admin/$f 存在" || fail "缺少 admin/$f"
+  done
+  grep -q "password_verify" admin/auth.php \
+    && pass "auth.php 用 password_verify 校验哈希密码" || fail "auth.php 缺少 password_verify"
+  grep -q "session_regenerate_id" admin/auth.php \
+    && pass "登录成功后 regenerate 会话 ID（防会话固定）" || fail "auth.php 缺少会话 regenerate"
+  grep -q 'name="password"' admin/login.php \
+    && pass "login.php 含密码表单" || fail "login.php 缺少密码输入框"
+  grep -q 'hash_equals' admin/login.php \
+    && pass "login.php 对 CSRF token 做恒定时间比较" || fail "login.php 缺少 CSRF 校验"
+  # 真实凭证绝不能进仓库（auth.example.php 模板可以，且只许是示例哈希）
+  if git ls-files --error-unmatch admin/auth.local.php >/dev/null 2>&1 \
+     || git ls-files --error-unmatch kefu-admin.config.php >/dev/null 2>&1; then
+    fail "真实登录凭证文件被 git 跟踪了（应只存在服务器，且已在 .gitignore）"
+  else
+    pass "真实凭证文件未入库（auth.local.php / kefu-admin.config.php）"
+  fi
+  grep -q 'auth.local.php' .gitignore && grep -q 'kefu-admin.config.php' .gitignore \
+    && pass ".gitignore 排除了真实凭证文件" || fail ".gitignore 未排除凭证文件"
+  # 跟踪的 PHP 文件里不许出现明文密码或真实账号
+  if git grep -n -E 'r123456' -- 'admin/*.php' >/dev/null 2>&1; then
+    fail "跟踪的 admin PHP 文件中出现了明文密码 r123456"
+  else
+    pass "admin PHP 文件中没有明文密码"
+  fi
+  if grep -q "'user' => 'huayula.'" admin/auth.example.php; then
+    fail "auth.example.php 看起来被写成了真实凭证（模板里不能放真实账号）"
+  else
+    pass "auth.example.php 保持为模板"
   fi
   # 本站直存接口 admin/save.php：白名单覆盖服务器 js/ 文件
   if [ -f admin/save.php ]; then
     pass "admin/save.php 存在"
-    grep -q "REMOTE_USER" admin/save.php \
-      && pass "save.php 强制 REMOTE_USER（没走 auth_basic 就拒绝）" \
-      || fail "save.php 缺少 REMOTE_USER 校验"
+    grep -q "kefu_write_authorized" admin/save.php \
+      && pass "save.php 要求登录会话/auth_basic 才允许写入" \
+      || fail "save.php 缺少登录态校验"
     grep -q "HTTP_X_ICS_ADMIN" admin/save.php \
       && pass "save.php 校验 X-ICS-Admin 自定义头（CSRF 防护）" \
       || fail "save.php 缺少自定义头校验"
@@ -346,33 +388,32 @@ if [ -f admin/index.html ]; then
     else
       pass "save.php 不含任何硬编码秘密"
     fi
-    if grep -q 'id="srvSaveSp"' admin/index.html && grep -q 'id="srvSaveFr"' admin/index.html; then
+    if grep -q 'id="srvSaveSp"' "$ADMIN" && grep -q 'id="srvSaveFr"' "$ADMIN"; then
       pass "赞助/友链各有「保存到本站」按钮"
     else
       fail "缺少「保存到本站」按钮（srvSaveSp/srvSaveFr）"
     fi
-    grep -q 'window.serverSave' admin/index.html \
+    grep -q 'window.serverSave' "$ADMIN" \
       && pass "本站直存挂在 window.serverSave" || fail "缺少 window.serverSave 定义"
-    grep -q 'fastcgi_param  REMOTE_USER' admin/nginx-auth.example.conf \
-      && pass "Nginx 示例把 REMOTE_USER 传给 save.php" \
-      || fail "nginx 示例缺少 fastcgi_param REMOTE_USER"
-    grep -q 'location = /admin/save.php' admin/nginx-auth.example.conf \
-      && pass "Nginx 示例为 save.php 单独嵌套 PHP location" \
-      || fail "nginx 示例缺少 save.php 的嵌套 location"
-    # 本机装了 PHP 就顺手做语法检查（没装则跳过，CI 不强依赖）
-    if command -v php >/dev/null 2>&1; then
-      if php -l admin/save.php >/dev/null 2>&1; then
-        pass "php -l admin/save.php 语法通过"
-      else
-        fail "admin/save.php PHP 语法错误：$(php -l admin/save.php 2>&1 | head -1)"
-      fi
-    fi
   else
     fail "admin/save.php 不存在（本站直存接口）"
   fi
+
+  # ── Nginx 示例：只放行 4 个白名单 PHP、拒绝点文件/.bak ──
+  grep -q 'index|login|logout|save' admin/nginx-auth.example.conf \
+    && pass "Nginx 示例只把 4 个白名单 PHP 交给 fastcgi" \
+    || fail "nginx 示例缺少 4 文件白名单 fastcgi location"
+  grep -q 'fastcgi_pass' admin/nginx-auth.example.conf \
+    && pass "Nginx 示例含 fastcgi_pass" || fail "nginx 示例缺少 fastcgi_pass"
+  grep -q 'location ~ /\\\.' admin/nginx-auth.example.conf \
+    && pass "Nginx 示例拒绝点开头文件（凭证/隐藏文件）" \
+    || fail "nginx 示例未拒绝点开头文件"
+  grep -q '\.bak' admin/nginx-auth.example.conf \
+    && pass "Nginx 示例禁止下载 .bak 备份" || fail "nginx 示例缺少 .bak 拒绝规则"
+
   # 后台所有内联 <script>（无 src 的）拼起来做语法检查
   adm_js="$(mktemp -t ics-admin-inline.XXXXXX.js)"
-  awk '/<script>/{f=1;next} /<\/script>/{f=0} f' admin/index.html > "$adm_js"
+  awk '/<script>/{f=1;next} /<\/script>/{f=0} f' "$ADMIN" > "$adm_js"
   # stdin 方式按 CommonJS 解析（mktemp 文件名没有 .js 后缀，node 会拒绝）
   if node --check < "$adm_js" 2>"$adm_js.err"; then
     pass "admin 内联脚本语法检查通过"
@@ -380,7 +421,14 @@ if [ -f admin/index.html ]; then
     fail "admin 内联脚本语法错误：$(head -3 "$adm_js.err" | tr '\n' ' ')"
   fi
   rm -f "$adm_js" "$adm_js.err"
-  # GitHub Pages 发布前必须剔除 admin（Pages 不支持 auth_basic）
+  # 所有入库 PHP 文件本机有 php 就 lint 一遍（没装自动跳过）
+  if command -v php >/dev/null 2>&1; then
+    for f in $(git ls-files 'admin/*.php'); do
+      if php -l "$f" >/dev/null 2>&1; then pass "php -l $f 通过"; else
+        fail "$f PHP 语法错误：$(php -l "$f" 2>&1 | head -1)"; fi
+    done
+  fi
+  # GitHub Pages 发布前必须剔除整个 admin（Pages 没有 PHP）
   if [ -f .github/workflows/deploy.yml ]; then
     grep -qE 'rm -rf admin' .github/workflows/deploy.yml \
       && pass "deploy.yml 发布前剔除 admin/（Pages 上物理 404）" \
@@ -389,7 +437,7 @@ if [ -f admin/index.html ]; then
     fail ".github/workflows/deploy.yml 不存在"
   fi
 else
-  fail "admin/index.html 不存在"
+  fail "admin/index.php 不存在"
 fi
 
 # ─── 18. 友情链接数据 ──────────────────────────────────────

@@ -7,12 +7,12 @@
  *       ../js/sponsors.js 或 ../js/friends.js，kefu.qqmu.com 立即生效，
  *       无需下载、无需令牌、无需 git pull。
  *
- * 安全模型（四层，缺一不可，Nginx 配置见 nginx-auth.example.conf）：
- *   1. Nginx auth_basic：未登录请求根本到不了 PHP（401 由服务器拦截）；
- *   2. REMOTE_USER 必须存在 —— 本文件只在带 fastcgi_param REMOTE_USER
- *      $remote_user 的 location 里才能工作，裸放到别处会直接拒绝写入；
- *   3. X-ICS-Admin 自定义头：跨站表单/CSRF 发不出自定义头（会触发 CORS
+ * 安全模型（登录 + 多重校验，Nginx 配置见 nginx-auth.example.conf）：
+ *   1. 登录态：PHP 会话（login.php 登录，密码哈希在 webroot 之外）或
+ *      Nginx auth_basic（REMOTE_USER）任一通过即可；
+ *   2. X-ICS-Admin 自定义头：跨站表单/CSRF 发不出自定义头（会触发 CORS
  *      预检并被拦），等于一道同源校验；
+ *   3. Origin/Referer 同源校验；
  *   4. 白名单 + 内容结构校验：文件名只允许 sponsors.js / friends.js，
  *      内容必须是「window.SPONSORS/FRIENDS = [ ... ];」且 sponsors
  *      不允许出现未脱敏邮箱。
@@ -20,6 +20,8 @@
  * 这个文件不含任何密钥，可以放进公开仓库；真正的门是上面第 1、2 层。
  * 写入是原子替换（临时文件 rename），旧文件保留一份 .bak 兜底。
  */
+
+require_once __DIR__ . '/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -39,9 +41,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     reply(false, '只接受 POST 请求', array(), 405);
 }
 
-/* 第 2 层：必须经过 Nginx auth_basic 并把登录用户名传进来 */
-if (empty($_SERVER['REMOTE_USER'])) {
-    reply(false, '未检测到登录环境（REMOTE_USER 为空）：本接口必须放在带 auth_basic 与 fastcgi_param REMOTE_USER 的 location 中，已拒绝写入。', array(), 403);
+/* 第 1 层：必须已登录（PHP 会话）或经过 Nginx auth_basic */
+if (!kefu_write_authorized()) {
+    reply(false, '未登录：请先在 /admin/login.php 登录后再保存（会话过期也会出现此提示，重新登录即可）。', array(), 403);
 }
 
 /* 第 3 层：自定义头，跨站简单请求无法携带 */
@@ -144,5 +146,5 @@ reply(true, '', array(
     'bytes'  => strlen($content),
     'backup' => $hadBackup,
     'at'     => date('Y-m-d H:i:s'),
-    'by'     => $_SERVER['REMOTE_USER'],
+    'by'     => kefu_current_user(),
 ));

@@ -2,3 +2,11 @@
 Thumbs.db
 *.log
 node_modules/
+
+# 后台登录凭证（真实账号/密码哈希，绝不入库；模板见 admin/auth.example.php）
+kefu-admin.config.php
+admin/auth.local.php
+
+# save.php 保存数据时留下的备份与临时文件
+*.bak
+**/.tmp-*
